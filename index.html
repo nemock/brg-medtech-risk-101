@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISO 14971 Risk Management — BRG MedTech Risk 101</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:     #0a0a0a;
+    --text:   #f5f5f5;
+    --gold:   #c8a96e;
+    --blue:   #2a5caa;
+    --muted:  #888888;
+    --border: #222222;
+    --card:   #111111;
+    --hover:  #161616;
+  }
+
+  html {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Site header ── */
+  .site-header {
+    border-bottom: 1px solid var(--border);
+    padding: 20px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .brand-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: .03em;
+  }
+  .brand-tag {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+  .header-series {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: right;
+    letter-spacing: .04em;
+    line-height: 1.5;
+  }
+  .header-series strong {
+    color: var(--gold);
+    font-weight: 600;
+    display: block;
+    font-size: 13px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    padding: 80px 48px 72px;
+    max-width: 860px;
+    margin: 0 auto;
+    width: 100%;
+    text-align: center;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+  .hero-headline {
+    font-size: clamp(28px, 4.5vw, 52px);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 24px;
+  }
+  .hero-sub {
+    font-size: clamp(15px, 1.8vw, 18px);
+    color: var(--muted);
+    line-height: 1.75;
+    max-width: 640px;
+    margin: 0 auto 36px;
+  }
+  .hero-cta {
+    display: inline-block;
+    padding: 14px 32px;
+    background: var(--gold);
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 6px;
+    text-decoration: none;
+    letter-spacing: .04em;
+    transition: opacity .15s;
+  }
+  .hero-cta:hover { opacity: .88; }
+
+  /* ── Module grid ── */
+  .modules-section {
+    flex: 1;
+    padding: 0 48px 80px;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .section-label {
+    font-size: 11px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .module-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  /* Module card */
+  .module-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px 26px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    text-decoration: none;
+    transition: border-color .2s, background .2s, transform .2s, box-shadow .2s;
+    position: relative;
+  }
+  .module-card:hover {
+    border-color: var(--gold);
+    background: var(--hover);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 32px rgba(0,0,0,.4);
+  }
+
+  /* Start Here badge on module 1 */
+  .start-badge {
+    position: absolute;
+    top: -1px;
+    right: 20px;
+    background: var(--gold);
+    color: var(--bg);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 0 0 6px 6px;
+  }
+
+  .card-num {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .card-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.25;
+    margin-bottom: 12px;
+  }
+  .card-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.65;
+    flex: 1;
+    margin-bottom: 20px;
+  }
+  .card-question {
+    font-size: 12px;
+    color: var(--text);
+    font-style: italic;
+    line-height: 1.5;
+    padding: 10px 14px;
+    background: rgba(200,169,110,.06);
+    border-left: 2px solid var(--gold);
+    border-radius: 0 4px 4px 0;
+    margin-bottom: 20px;
+  }
+  .card-btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background: var(--gold);
+    color: var(--bg);
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 5px;
+    letter-spacing: .04em;
+    text-align: center;
+    align-self: flex-start;
+    transition: opacity .15s;
+  }
+  .module-card:hover .card-btn { opacity: .9; }
+
+  /* ── Divider ── */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0 48px 56px;
+  }
+
+  /* ── Footer ── */
+  .site-footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .footer-brand .brand-name { font-size: 14px; }
+  .footer-tag {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+  .footer-url {
+    font-size: 13px;
+    color: var(--gold);
+    text-decoration: none;
+    font-weight: 600;
+    letter-spacing: .03em;
+    border-bottom: 1px solid rgba(200,169,110,.3);
+    transition: border-color .15s;
+  }
+  .footer-url:hover { border-color: var(--gold); }
+  .footer-copy {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 1024px) {
+    .module-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 680px) {
+    .site-header  { padding: 16px 24px; }
+    .hero         { padding: 56px 24px 52px; }
+    .modules-section { padding: 0 24px 60px; }
+    .module-grid  { grid-template-columns: 1fr; }
+    .divider      { margin: 0 24px 48px; }
+    .site-footer  { padding: 24px; flex-direction: column; align-items: flex-start; }
+    .footer-copy  { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ── Header ── -->
+  <header class="site-header">
+    <div>
+      <div class="brand-name">Base Reality Group</div>
+      <div class="brand-tag">Surgical Robotics &amp; Advanced Interventional Devices</div>
+    </div>
+    <div class="header-series">
+      <strong>ISO 14971 Risk Management</strong>
+      A 7-Module Series for Medical Device Founders
+    </div>
+  </header>
+
+  <!-- ── Hero ── -->
+  <section class="hero">
+    <div class="hero-eyebrow">BRG MedTech Risk 101 &nbsp;·&nbsp; 7 Modules &nbsp;·&nbsp; ISO 14971:2019</div>
+    <h1 class="hero-headline">
+      Everything the FDA expects you to know<br>about risk management.
+    </h1>
+    <p class="hero-sub">
+      Built for founders who are doing this for the first time.
+      No prior regulatory experience assumed.
+      Direct, practical, and grounded in what actually gets devices cleared.
+    </p>
+    <a href="module-01-why-risk-management.html" class="hero-cta">Start with Module 1 &rarr;</a>
+  </section>
+
+  <!-- ── Module grid ── -->
+  <main class="modules-section">
+    <div class="section-label">All Seven Modules</div>
+
+    <div class="module-grid">
+
+      <!-- Module 1 -->
+      <a class="module-card" href="module-01-why-risk-management.html">
+        <div class="start-badge">Start Here</div>
+        <div class="card-num">Module 01</div>
+        <div class="card-title">Why Risk Management Exists</div>
+        <div class="card-desc">
+          The foundation. What risk is, why the FDA requires you to manage it,
+          and what happens to companies that treat it as a checkbox exercise.
+        </div>
+        <div class="card-question">What is the cost of ignoring this?</div>
+        <div class="card-btn">Start Module &rarr;</div>
+      </a>
+
+      <!-- Module 2 -->
+      <a class="module-card" href="module-02-risk-management-system.html">
+        <div class="card-num">Module 02</div>
+        <div class="card-title">Building Your Risk Management System</div>
+        <div class="card-desc">
+          The four pillars of a compliant risk management system — plan, file,
+          responsibilities, and competent personnel.
+        </div>
+        <div class="card-question">What do I need in place before I start?</div>
+        <div class="card-btn">Start Module &rarr;</div>
+      </a>
+
+      <!-- Module 3 -->
+      <a class="module-card" href="module-03-risk-analysis.html">
+        <div class="card-num">Module 03</div>
+        <div class="card-title">Risk Analysis</div>
+        <div class="card-desc">
+          The systematic process for identifying hazards, hazardous situations,
+          and estimating risk across your full device.
+        </div>
+        <div class="card-question">How do I find everything that can go wrong?</div>
+        <div class="card-btn">Start Module &rarr;</div>
+      </a>
+
+      <!-- Module 4 -->
+      <a class="module-card" href="module-04-risk-evaluation.html">
+        <div class="card-num">Module 04</div>
+        <div class="card-title">Risk Evaluation</div>
+        <div class="card-desc">
+          How to compare estimated risks against pre-defined criteria and make
+          documented, defensible acceptability decisions.
+        </div>
+        <div class="card-question">How do I decide what is acceptable?</div>
+        <div class="card-btn">Start Module &rarr;</div>
+      </a>
+
+      <!-- Module 5 -->
+      <a class="module-card" href="module-05-risk-controls.html">
+        <div class="card-num">Module 05</div>
+        <div class="card-title">Risk Controls</div>
+        <div class="card-desc">
+          The mandatory three-tier control hierarchy, implementation verification,
+          residual risk evaluation, and the controls that introduce new hazards.
+        </div>
+        <div class="card-question">How do I fix unacceptable risks in the right order?</div>
+        <div class="card-btn">Start Module &rarr;</div>
+      </a>
+
+      <!-- Module 6 -->
+      <a class="module-card" href="module-06-overall-residual-risk.html">
+        <div class="card-num">Module 06</div>
+        <div class="card-title">Overall Residual Risk and the Final Gate</div>
+        <div class="card-desc">
+          Evaluating the combined impact of all residual risks, the Risk Management
+          Review, and what the Risk Management Report must contain.
+        </div>
+        <div class="card-question">How do I know the whole device is safe enough to ship?</div>
+        <div class="card-btn">Start Module &rarr;</div>
+      </a>
+
+      <!-- Module 7 -->
+      <a class="module-card" href="module-07-post-market.html">
+        <div class="card-num">Module 07</div>
+        <div class="card-title">Post-Market Surveillance</div>
+        <div class="card-desc">
+          The closed-loop system that keeps risk management alive after clearance —
+          what to collect, when to act, and what field action actually means.
+        </div>
+        <div class="card-question">What changes after the device ships?</div>
+        <div class="card-btn">Start Module &rarr;</div>
+      </a>
+
+    </div>
+  </main>
+
+  <!-- ── Footer ── -->
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <div class="brand-name">Base Reality Group</div>
+      <div class="footer-tag">
+        Coaching founders building surgical robotics<br>
+        and advanced interventional devices.
+      </div>
+    </div>
+    <a class="footer-url" href="https://www.baserealitygroup.com" target="_blank" rel="noopener">
+      baserealitygroup.com
+    </a>
+    <div class="footer-copy">
+      BRG MedTech Risk 101<br>
+      ISO 14971:2019
+    </div>
+  </footer>
+
+</body>
+</html>

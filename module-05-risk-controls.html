@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 5: Risk Controls — BRG MedTech Risk 101</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --text: #f5f5f5;
+    --gold: #c8a96e;
+    --blue: #2a5caa;
+    --muted: #888888;
+    --sidebar-w: 240px;
+    --green: #3a9a55;
+    --red: #c06060;
+    --amber: #c8843e;
+    --t1: #c8a96e;   /* gold — tier 1 */
+    --t2: #2a5caa;   /* blue — tier 2 */
+    --t3: #5a7a5a;   /* muted green — tier 3 */
+  }
+
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; overflow: hidden; }
+  #app { display: flex; height: 100vh; }
+
+  /* ── SIDEBAR ── */
+  #sidebar { width: var(--sidebar-w); min-width: var(--sidebar-w); background: #111; border-right: 1px solid #1e1e1e; display: flex; flex-direction: column; overflow-y: auto; z-index: 10; }
+  #sidebar-header { padding: 20px 16px 14px; border-bottom: 1px solid #1e1e1e; }
+  #sidebar-header .series { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  #sidebar-header .module-label { font-size: 11px; color: var(--gold); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+  #sidebar-header .module-title { font-size: 13px; color: var(--text); margin-top: 4px; line-height: 1.4; }
+  #slide-nav { list-style: none; padding: 10px 0; flex: 1; }
+  #slide-nav li button { width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 8px 16px; font-size: 11.5px; color: var(--muted); line-height: 1.45; transition: color 0.15s, background 0.15s; display: flex; align-items: flex-start; gap: 8px; }
+  #slide-nav li button .num { color: #444; flex-shrink: 0; font-size: 10px; margin-top: 1px; min-width: 16px; text-align: right; font-variant-numeric: tabular-nums; }
+  #slide-nav li button:hover { color: var(--text); background: #181818; }
+  #slide-nav li.active button { color: var(--gold); background: #161410; }
+  #slide-nav li.active button .num { color: var(--gold); }
+  #sidebar-footer { padding: 14px 16px; border-top: 1px solid #1e1e1e; font-size: 10px; color: #333; letter-spacing: 0.04em; }
+
+  /* ── MAIN ── */
+  #main { flex: 1; position: relative; overflow: hidden; }
+  #counter { position: absolute; top: 18px; right: 24px; font-size: 11px; color: var(--muted); letter-spacing: 0.08em; z-index: 20; font-variant-numeric: tabular-nums; }
+
+  /* ── SLIDES ── */
+  .slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 40px 64px; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; text-align: center; }
+  .slide.active { opacity: 1; pointer-events: all; }
+
+  /* ── NAV ARROWS ── */
+  #nav-prev, #nav-next { position: absolute; bottom: 28px; background: none; border: 1px solid #222; color: var(--muted); cursor: pointer; padding: 8px 18px; font-size: 18px; border-radius: 4px; transition: color 0.15s, border-color 0.15s; z-index: 20; }
+  #nav-prev { left: 28px; } #nav-next { right: 28px; }
+  #nav-prev:hover, #nav-next:hover { color: var(--text); border-color: #444; }
+  #nav-prev:disabled, #nav-next:disabled { opacity: 0.2; cursor: default; }
+
+  /* ── TYPOGRAPHY ── */
+  .eyebrow { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; }
+  .headline-xl { font-size: clamp(40px, 5.5vw, 76px); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; color: var(--text); }
+  .headline-lg { font-size: clamp(30px, 4vw, 56px); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; color: var(--text); }
+  .headline-md { font-size: clamp(20px, 2.8vw, 38px); font-weight: 600; line-height: 1.2; color: var(--text); }
+  .sub { font-size: clamp(13px, 1.5vw, 18px); color: var(--muted); margin-top: 14px; line-height: 1.65; max-width: 640px; }
+  .gold { color: var(--gold); } .blue { color: var(--blue); } .muted { color: var(--muted); } .red { color: var(--red); } .green { color: var(--green); } .amber { color: var(--amber); }
+  .rule { width: 48px; height: 2px; background: var(--gold); margin: 22px auto; }
+
+  /* ── S1 TITLE ── */
+  #s1 .brg-tag { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); border: 1px solid #2a2216; background: #12100a; padding: 5px 14px; border-radius: 3px; margin-bottom: 30px; display: inline-block; }
+  #s1 .module-badge { font-size: 12px; color: var(--muted); margin-top: 20px; letter-spacing: 0.06em; }
+
+  /* ── S2 DEFINITION ── */
+  .def-block { border-left: 4px solid var(--gold); padding: 22px 30px; background: #0d0d0d; max-width: 700px; width: 100%; text-align: left; margin: 18px 0; }
+  .def-block .db-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+  .def-block .db-text { font-size: clamp(16px, 2vw, 24px); font-weight: 500; color: var(--text); line-height: 1.45; }
+  .def-block .db-source { margin-top: 10px; font-size: 11px; color: var(--muted); }
+
+  /* ── S3 HIERARCHY ── */
+  .hierarchy {
+    display: flex; flex-direction: column; gap: 0;
+    max-width: 640px; width: 100%; margin-top: 16px;
+  }
+  .tier {
+    display: flex; align-items: stretch;
+    border: 1px solid #1e1e1e; border-bottom: none;
+    position: relative; overflow: hidden;
+  }
+  .tier:last-child { border-bottom: 1px solid #1e1e1e; }
+  .tier-badge {
+    width: 110px; flex-shrink: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 14px 8px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; gap: 4px; text-align: center;
+  }
+  .tier-badge .tb-num { font-size: 9px; opacity: 0.7; }
+  .tier-body { flex: 1; padding: 16px 18px; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 4px; border-left: 1px solid #1e1e1e; }
+  .tier-body .tb-title { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.3; }
+  .tier-body .tb-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .tier-priority { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; }
+
+  .tier.t1 { background: #12100a; }
+  .tier.t1 .tier-badge { background: #1a1508; color: var(--t1); }
+  .tier.t1 .tb-title { color: var(--t1); }
+  .tier.t1 .tier-priority { background: #1a1508; border: 1px solid var(--t1); color: var(--t1); }
+
+  .tier.t2 { background: #090d14; }
+  .tier.t2 .tier-badge { background: #0a1020; color: var(--t2); }
+  .tier.t2 .tb-title { color: var(--t2); }
+  .tier.t2 .tier-priority { background: #0a1020; border: 1px solid var(--t2); color: var(--t2); }
+
+  .tier.t3 { background: #0a0f0a; }
+  .tier.t3 .tier-badge { background: #0c120c; color: var(--t3); }
+  .tier.t3 .tb-title { color: var(--t3); }
+  .tier.t3 .tier-priority { background: #0c120c; border: 1px solid var(--t3); color: var(--t3); }
+
+  .hierarchy-note { margin-top: 14px; font-size: 12px; color: var(--muted); text-align: center; }
+
+  /* ── S4 WHY MANDATORY ── */
+  #s4 { background: #070707; }
+  .mandate-wrap { max-width: 680px; text-align: center; }
+  .mandate-wrap .mw-main { font-size: clamp(22px, 3.2vw, 44px); font-weight: 700; line-height: 1.25; color: var(--text); }
+  .mandate-wrap .mw-main .emphasis { color: var(--gold); }
+  .mandate-wrap .mw-support { margin-top: 28px; font-size: clamp(13px, 1.6vw, 18px); color: var(--muted); line-height: 1.65; max-width: 580px; margin-left: auto; margin-right: auto; }
+  .mandate-row { display: flex; gap: 16px; margin-top: 24px; justify-content: center; flex-wrap: wrap; }
+  .mandate-fact { background: #0d0d0d; border: 1px solid #1e1e1e; padding: 12px 18px; font-size: 12px; color: var(--muted); text-align: left; max-width: 220px; line-height: 1.5; flex: 1; min-width: 180px; }
+  .mandate-fact strong { color: var(--text); display: block; margin-bottom: 4px; }
+
+  /* ── S5 TIER 1 EXAMPLES ── */
+  .t1-examples { display: flex; flex-direction: column; gap: 10px; max-width: 680px; width: 100%; margin-top: 14px; }
+  .t1-row { display: flex; align-items: stretch; gap: 0; border: 1px solid #1e1e1e; }
+  .t1-hazard { flex: 1; background: #120808; padding: 14px 18px; text-align: left; border-right: 1px solid #1e1e1e; }
+  .t1-hazard .th-label { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red); margin-bottom: 5px; }
+  .t1-hazard .th-text { font-size: 13px; color: var(--text); line-height: 1.4; }
+  .t1-control { flex: 1; background: #080f0a; padding: 14px 18px; text-align: left; }
+  .t1-control .tc-label { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green); margin-bottom: 5px; }
+  .t1-control .tc-text { font-size: 13px; color: var(--text); line-height: 1.4; }
+  .t1-arrow { width: 32px; flex-shrink: 0; background: #0d0d0d; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #333; }
+
+  /* ── S6 TIER 2 EXAMPLES ── */
+  .t2-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 680px; width: 100%; margin-top: 14px; }
+  .t2-item { background: #090d14; border: 1px solid #1a2235; border-top: 3px solid var(--blue); padding: 16px 18px; text-align: left; }
+  .t2-item .ti-icon { font-size: 20px; color: var(--blue); margin-bottom: 8px; }
+  .t2-item .ti-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .t2-item .ti-desc { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+  .t2-item .ti-ex { font-size: 11px; color: #4a6a8a; margin-top: 5px; font-style: italic; line-height: 1.4; }
+  .t2-note { margin-top: 12px; font-size: 12px; color: var(--muted); text-align: center; max-width: 540px; }
+
+  /* ── S7 TIER 3 ── */
+  .t3-items { display: flex; flex-direction: column; gap: 10px; max-width: 620px; width: 100%; margin-top: 14px; }
+  .t3-item { display: flex; align-items: flex-start; gap: 14px; padding: 12px 18px; background: #0a0f0a; border: 1px solid #1a2a1a; border-left: 3px solid var(--t3); text-align: left; }
+  .t3-item .ti3-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--t3); flex-shrink: 0; margin-top: 4px; }
+  .t3-item .ti3-text { font-size: 13px; color: var(--text); line-height: 1.4; }
+  .t3-item .ti3-sub { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+  .t3-callout { margin-top: 16px; max-width: 580px; width: 100%; background: #140a0a; border: 1px solid #3a1414; border-left: 4px solid var(--red); padding: 14px 20px; text-align: left; }
+  .t3-callout .tc3-label { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red); margin-bottom: 6px; }
+  .t3-callout .tc3-text { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.4; }
+
+  /* ── S8 HIERARCHY FLOW ── */
+  .hflow { display: flex; flex-direction: column; align-items: center; gap: 0; max-width: 540px; width: 100%; margin-top: 12px; }
+  .hf-node { width: 100%; padding: 12px 20px; text-align: center; font-size: 13px; font-weight: 600; color: var(--text); border: 1px solid #1e1e1e; background: #0d0d0d; line-height: 1.3; }
+  .hf-node.question { border-radius: 2px; border-style: dashed; }
+  .hf-node.action { font-weight: 700; }
+  .hf-node.action.t1c { background: #12100a; border-color: var(--t1); color: var(--t1); }
+  .hf-node.action.t2c { background: #090d14; border-color: var(--t2); color: var(--t2); }
+  .hf-node.action.t3c { background: #0a0f0a; border-color: var(--t3); color: var(--t3); }
+  .hf-conn { display: flex; align-items: center; width: 100%; gap: 6px; }
+  .hf-conn-line { flex: 1; height: 1px; background: #2a2a2a; }
+  .hf-conn-label { font-size: 10px; color: var(--muted); flex-shrink: 0; letter-spacing: 0.06em; }
+  .hf-vline { width: 2px; height: 18px; background: #2a2a2a; align-self: center; }
+  .hf-yes-conn { display: flex; flex-direction: column; align-items: center; gap: 0; width: 100%; }
+  .hf-yes-label { font-size: 10px; color: var(--green); letter-spacing: 0.06em; margin: 3px 0; }
+  .hf-no-label { font-size: 10px; color: var(--red); letter-spacing: 0.06em; margin: 3px 0; }
+
+  /* ── S9 IMPLEMENTATION & VERIFICATION ── */
+  .verify-cols { display: flex; gap: 14px; max-width: 720px; width: 100%; margin-top: 14px; align-items: stretch; }
+  .verify-col { flex: 1; background: #0d0d0d; border: 1px solid #1e1e1e; padding: 20px; text-align: left; display: flex; flex-direction: column; gap: 10px; }
+  .verify-col.impl { border-top: 3px solid var(--blue); }
+  .verify-col.effect { border-top: 3px solid var(--green); }
+  .verify-col .vc-label { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 2px; font-weight: 700; }
+  .verify-col.impl   .vc-label { color: var(--blue); }
+  .verify-col.effect .vc-label { color: var(--green); }
+  .verify-col .vc-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 6px; line-height: 1.3; }
+  .verify-col .vc-question { font-size: 13px; color: var(--gold); margin-bottom: 8px; font-style: italic; }
+  .verify-col .vc-item { font-size: 12px; color: var(--muted); line-height: 1.5; padding: 6px 0; border-bottom: 1px solid #181818; display: flex; gap: 8px; align-items: flex-start; }
+  .verify-col .vc-item:last-child { border-bottom: none; }
+  .verify-col.impl   .vc-item::before { content: '→'; color: var(--blue); flex-shrink: 0; }
+  .verify-col.effect .vc-item::before { content: '→'; color: var(--green); flex-shrink: 0; }
+  .verify-note { margin-top: 12px; font-size: 12px; color: var(--muted); text-align: center; max-width: 560px; }
+
+  /* ── S10 RESIDUAL RISK LOOP ── */
+  .rloop { display: flex; flex-direction: column; align-items: center; gap: 0; max-width: 480px; width: 100%; margin-top: 12px; }
+  .rl-node { width: 100%; padding: 13px 20px; text-align: center; font-size: 13px; font-weight: 600; border: 1px solid #1e1e1e; background: #0d0d0d; line-height: 1.3; }
+  .rl-node.rl-control  { background: #090d14; border-color: var(--blue);  color: var(--blue);  border-top: 3px solid var(--blue); }
+  .rl-node.rl-evaluate { background: #12100a; border-color: var(--gold);  color: var(--gold); }
+  .rl-node.rl-question { border-style: dashed; color: var(--text); font-weight: 500; font-size: 12px; }
+  .rl-node.rl-proceed  { background: #080f0a; border-color: var(--green); color: var(--green); }
+  .rl-vline { width: 2px; height: 16px; background: #2a2a2a; }
+  .rl-arrow { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 9px solid #2a2a2a; }
+  .rl-branch-row { display: flex; width: 100%; align-items: flex-start; }
+  .rl-yes-side { display: flex; flex-direction: column; align-items: center; flex: 1; }
+  .rl-no-side  { display: flex; flex-direction: column; align-items: center; flex: 1; }
+  .rl-branch-label-yes { font-size: 10px; color: var(--green); letter-spacing: 0.06em; margin: 4px 0; }
+  .rl-branch-label-no  { font-size: 10px; color: var(--red);   letter-spacing: 0.06em; margin: 4px 0; }
+  .rl-h-bar { height: 2px; background: #2a2a2a; width: 50%; align-self: flex-start; margin-top: 0; }
+  .rl-no-back { font-size: 11px; color: var(--red); text-align: center; padding: 8px 12px; border: 1px dashed #3a1414; background: #0d0808; max-width: 160px; line-height: 1.4; margin-top: 6px; }
+  .rl-note { margin-top: 14px; font-size: 12px; color: var(--muted); text-align: center; max-width: 480px; }
+
+  /* ── S11 BENEFIT-RISK ── */
+  .br-frame { max-width: 640px; width: 100%; margin-top: 14px; }
+  .br-def { background: #0d0d0d; border: 1px solid #1e1e1e; border-left: 4px solid var(--amber); padding: 18px 24px; text-align: left; margin-bottom: 12px; }
+  .br-def .brd-label { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber); margin-bottom: 6px; }
+  .br-def .brd-text { font-size: 15px; color: var(--text); line-height: 1.5; }
+  .br-conditions { display: flex; flex-direction: column; gap: 8px; }
+  .br-cond { display: flex; align-items: flex-start; gap: 12px; padding: 11px 16px; background: #0d0d0d; border: 1px solid #1e1e1e; text-align: left; }
+  .br-cond .brc-num { font-size: 11px; color: var(--amber); font-weight: 700; flex-shrink: 0; min-width: 20px; }
+  .br-cond .brc-text { font-size: 12.5px; color: var(--text); line-height: 1.4; }
+  .br-cond .brc-sub { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+  .br-warning { margin-top: 14px; font-size: 13px; color: var(--amber); text-align: center; font-weight: 600; }
+
+  /* ── S12 NEW HAZARDS ── */
+  .new-hazard-frame { max-width: 680px; width: 100%; margin-top: 14px; }
+  .nh-example { display: flex; align-items: stretch; gap: 0; border: 1px solid #1e1e1e; margin-bottom: 14px; }
+  .nh-col { flex: 1; padding: 16px 18px; text-align: left; }
+  .nh-col.original { background: #0d0d0d; border-right: 1px solid #1e1e1e; }
+  .nh-col.control  { background: #090d14; border-right: 1px solid #1e1e1e; }
+  .nh-col.new-haz  { background: #120808; }
+  .nh-col .nhc-label { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+  .nh-col.original .nhc-label { color: var(--muted); }
+  .nh-col.control  .nhc-label { color: var(--blue); }
+  .nh-col.new-haz  .nhc-label { color: var(--red); }
+  .nh-col .nhc-text { font-size: 12.5px; color: var(--text); line-height: 1.4; }
+  .nh-col .nhc-sub  { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+  .nh-mandate { background: #0d0d0d; border: 1px solid #1e1e1e; border-left: 3px solid var(--gold); padding: 13px 18px; text-align: left; }
+  .nh-mandate .nhm-label { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 5px; }
+  .nh-mandate .nhm-text { font-size: 13px; color: var(--text); line-height: 1.45; }
+
+  /* ── S13 COMPLETENESS CHECK ── */
+  .completeness-table { max-width: 680px; width: 100%; margin-top: 14px; }
+  .ct-header { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2px; margin-bottom: 2px; }
+  .ct-header div { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 6px 12px; background: #111; text-align: center; }
+  .ct-header div:first-child { text-align: left; }
+  .ct-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2px; margin-bottom: 2px; }
+  .ct-row .cr-cell { padding: 10px 12px; background: #0d0d0d; border: 1px solid #1e1e1e; font-size: 12px; color: var(--text); line-height: 1.35; }
+  .ct-row .cr-cell.center { text-align: center; }
+  .ct-row .cr-cell.ok     { color: var(--green); font-weight: 700; }
+  .ct-row .cr-cell.ctrl   { color: var(--blue);  font-weight: 600; }
+  .ct-row .cr-cell.open   { color: var(--red);   font-weight: 700; }
+  .ct-row .cr-cell:first-child { text-align: left; }
+  .ct-note { margin-top: 12px; font-size: 12px; color: var(--muted); text-align: center; }
+
+  /* ── S14 DOCUMENTATION ── */
+  .doc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 680px; width: 100%; margin-top: 14px; text-align: left; }
+  .doc-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; background: #0d0d0d; border: 1px solid #1e1e1e; }
+  .doc-item .di-check { font-size: 12px; color: var(--green); flex-shrink: 0; margin-top: 1px; }
+  .doc-item .di-text { font-size: 12px; color: var(--text); line-height: 1.35; font-weight: 500; }
+  .doc-item .di-sub { font-size: 10.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+
+  /* ── S15 COMMON MISTAKE ── */
+  .mistake-cols { display: flex; gap: 14px; max-width: 740px; width: 100%; margin-top: 14px; align-items: stretch; }
+  .mk-col { flex: 1; display: flex; flex-direction: column; gap: 0; }
+  .mk-header { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; padding: 8px 14px; font-weight: 700; text-align: center; }
+  .mk-col.wrong .mk-header { background: #1a0808; color: var(--red); }
+  .mk-col.right .mk-header { background: #081a0a; color: var(--green); }
+  .mk-step { padding: 11px 14px; font-size: 12px; color: var(--text); border: 1px solid #1e1e1e; border-top: none; line-height: 1.4; text-align: left; display: flex; gap: 10px; align-items: flex-start; }
+  .mk-step .mkn { font-size: 10px; color: #444; flex-shrink: 0; min-width: 16px; margin-top: 2px; }
+  .mk-step.broken { background: #160404; border-left: 3px solid var(--red); color: var(--red); }
+  .mk-step.broken .mkn { color: var(--red); }
+  .mk-step.good { background: #040f06; }
+  .mk-divider { width: 32px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #2a2a2a; background: #0d0d0d; border-top: 1px solid #1e1e1e; border-bottom: 1px solid #1e1e1e; margin-top: 30px; }
+  .mistake-note { margin-top: 12px; font-size: 12px; color: var(--muted); text-align: center; max-width: 560px; }
+
+  /* ── S16 CLOSING ── */
+  #s16 { background: #070707; }
+  .closing-quote { max-width: 720px; text-align: left; }
+  .closing-quote .quote-mark { font-size: 80px; line-height: 0.6; color: var(--gold); opacity: 0.3; margin-bottom: 20px; display: block; }
+  .closing-quote .quote-text { font-size: clamp(17px, 2.2vw, 28px); font-weight: 500; line-height: 1.55; color: var(--text); font-style: italic; }
+  .closing-quote .quote-attr { margin-top: 28px; font-size: 13px; color: var(--gold); letter-spacing: 0.06em; font-style: normal; font-weight: 600; }
+  .closing-quote .quote-attr span { color: var(--muted); font-weight: 400; }
+  .next-module { margin-top: 34px; font-size: 12px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+  .next-module::before { content: ''; display: block; width: 24px; height: 1px; background: var(--gold); }
+  .next-module .nm-highlight { color: var(--gold); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ── SIDEBAR ── -->
+  <nav id="sidebar">
+    <div id="sidebar-header">
+      <div class="series">BRG MedTech Risk 101</div>
+      <div class="module-label">Module 5 of 7</div>
+      <div class="module-title">Risk Controls</div>
+    </div>
+    <ul id="slide-nav">
+      <li data-slide="1"  class="active"><button><span class="num">1</span>Title</button></li>
+      <li data-slide="2" ><button><span class="num">2</span>What Risk Control Is</button></li>
+      <li data-slide="3" ><button><span class="num">3</span>The Hierarchy</button></li>
+      <li data-slide="4" ><button><span class="num">4</span>Why the Order Is Mandatory</button></li>
+      <li data-slide="5" ><button><span class="num">5</span>Tier 1: Inherently Safe Design</button></li>
+      <li data-slide="6" ><button><span class="num">6</span>Tier 2: Protective Measures</button></li>
+      <li data-slide="7" ><button><span class="num">7</span>Tier 3: Information for Safety</button></li>
+      <li data-slide="8" ><button><span class="num">8</span>Work the Hierarchy in Order</button></li>
+      <li data-slide="9" ><button><span class="num">9</span>Implementation &amp; Verification</button></li>
+      <li data-slide="10"><button><span class="num">10</span>Residual Risk Evaluation Loop</button></li>
+      <li data-slide="11"><button><span class="num">11</span>Benefit-Risk Analysis</button></li>
+      <li data-slide="12"><button><span class="num">12</span>Controls Can Create New Hazards</button></li>
+      <li data-slide="13"><button><span class="num">13</span>Completeness Check</button></li>
+      <li data-slide="14"><button><span class="num">14</span>What Gets Documented</button></li>
+      <li data-slide="15"><button><span class="num">15</span>Common Mistake</button></li>
+      <li data-slide="16"><button><span class="num">16</span>Closing</button></li>
+    </ul>
+    <div id="sidebar-footer">Base Reality Group LLC</div>
+  </nav>
+
+  <!-- ── MAIN ── -->
+  <div id="main">
+    <div id="counter">1 / 16</div>
+
+    <!-- SLIDE 1 -->
+    <div class="slide active" id="s1">
+      <div class="brg-tag">Base Reality Group</div>
+      <div class="headline-xl">Risk Controls:<br><span class="gold">The Hierarchy That Matters</span></div>
+      <div class="rule"></div>
+      <div class="sub">ISO 14971 · Three tiers. Mandatory order. No exceptions.</div>
+      <div class="module-badge">Module 5 of 7 — Risk Controls</div>
+    </div>
+
+    <!-- SLIDE 2 -->
+    <div class="slide" id="s2">
+      <div class="eyebrow">ISO 14971 §3.21</div>
+      <div class="def-block">
+        <div class="db-label">Risk Control — Definition</div>
+        <div class="db-text">"The process in which decisions are made and measures implemented by which risks are reduced to, or maintained within, specified levels."</div>
+        <div class="db-source">ISO 14971:2019 — §3.21</div>
+      </div>
+      <div class="sub" style="max-width: 580px;">
+        Decisions and measures. Both are required.<br>
+        Deciding to add a warning label without verifying it reduces risk is not risk control.
+      </div>
+    </div>
+
+    <!-- SLIDE 3 -->
+    <div class="slide" id="s3">
+      <div class="eyebrow">ISO 14971 §7.1 — the mandatory sequence</div>
+      <div class="headline-md" style="margin-bottom: 16px;">The <span class="gold">three-tier</span> hierarchy</div>
+      <div class="hierarchy">
+        <div class="tier t1">
+          <div class="tier-badge">
+            <div class="tb-num">Tier 01</div>
+            <div>First</div>
+          </div>
+          <div class="tier-body">
+            <div class="tb-title">Inherently Safe Design</div>
+            <div class="tb-desc">Eliminate or reduce the hazard through design — before the device reaches the user</div>
+          </div>
+          <div class="tier-priority">Always first</div>
+        </div>
+        <div class="tier t2">
+          <div class="tier-badge">
+            <div class="tb-num">Tier 02</div>
+            <div>Second</div>
+          </div>
+          <div class="tier-body">
+            <div class="tb-title">Protective Measures</div>
+            <div class="tb-desc">Guards, interlocks, alarms, and automatic safeguards that reduce probability or severity</div>
+          </div>
+          <div class="tier-priority">If design cannot</div>
+        </div>
+        <div class="tier t3">
+          <div class="tier-badge">
+            <div class="tb-num">Tier 03</div>
+            <div>Last</div>
+          </div>
+          <div class="tier-body">
+            <div class="tb-title">Information for Safety</div>
+            <div class="tb-desc">Warnings, contraindications, training requirements — when design and protective measures cannot adequately control the risk</div>
+          </div>
+          <div class="tier-priority">Last resort</div>
+        </div>
+      </div>
+      <div class="hierarchy-note">The standard requires this order. It is not a preference.</div>
+    </div>
+
+    <!-- SLIDE 4 -->
+    <div class="slide" id="s4">
+      <div class="mandate-wrap">
+        <div class="eyebrow">Why the order exists</div>
+        <div class="mw-main">
+          Design solutions stay effective.<br>
+          <span class="emphasis">Warnings can be ignored. Guards can be removed.</span>
+        </div>
+        <div class="mw-support">
+          The hierarchy is not arbitrary. It reflects what the history of product liability, recalls, and adverse events has demonstrated about the relative effectiveness of each control type.
+        </div>
+        <div class="mandate-row">
+          <div class="mandate-fact"><strong>Design controls</strong>Effective regardless of user behavior, training, or environment. Cannot be circumvented in normal use.</div>
+          <div class="mandate-fact"><strong>Protective measures</strong>Effective when properly maintained and not bypassed. Dependent on device condition and user compliance.</div>
+          <div class="mandate-fact"><strong>Warnings</strong>Effective only when read, understood, remembered, and acted upon. All four conditions must hold. They often don't.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5 -->
+    <div class="slide" id="s5">
+      <div class="eyebrow">Tier 01 — eliminate the hazard at the source</div>
+      <div class="headline-md" style="margin-bottom: 14px;">Inherently Safe Design — examples</div>
+      <div class="t1-examples">
+        <div class="t1-row">
+          <div class="t1-hazard">
+            <div class="th-label">Hazard</div>
+            <div class="th-text">Sharp internal edges in a reusable surgical instrument — laceration risk during reprocessing</div>
+          </div>
+          <div class="t1-arrow">→</div>
+          <div class="t1-control">
+            <div class="tc-label">Design Control</div>
+            <div class="tc-text">Radius all internal edges above 0.5mm — hazard eliminated by geometry, not by a warning</div>
+          </div>
+        </div>
+        <div class="t1-row">
+          <div class="t1-hazard">
+            <div class="th-label">Hazard</div>
+            <div class="th-text">High-voltage accessible terminal — shock risk if cover removed during servicing</div>
+          </div>
+          <div class="t1-arrow">→</div>
+          <div class="t1-control">
+            <div class="tc-label">Design Control</div>
+            <div class="tc-text">Relocate terminal inside tamper-evident housing requiring tool access — hazard inaccessible in normal conditions</div>
+          </div>
+        </div>
+        <div class="t1-row">
+          <div class="t1-hazard">
+            <div class="th-label">Hazard</div>
+            <div class="th-text">Medication dose stacking — patient receives multiple doses due to software allowing repeat commands</div>
+          </div>
+          <div class="t1-arrow">→</div>
+          <div class="t1-control">
+            <div class="tc-label">Design Control</div>
+            <div class="tc-text">Software enforces minimum dosing interval at firmware level — cannot be overridden by user input</div>
+          </div>
+        </div>
+      </div>
+      <div class="sub" style="font-size: 12px; margin-top: 10px;">In each case: the hazard is removed or made inaccessible — not labeled around.</div>
+    </div>
+
+    <!-- SLIDE 6 -->
+    <div class="slide" id="s6">
+      <div class="eyebrow">Tier 02 — when design cannot eliminate the hazard</div>
+      <div class="headline-md" style="margin-bottom: 12px;">Protective Measures</div>
+      <div class="t2-grid">
+        <div class="t2-item">
+          <div class="ti-icon">▣</div>
+          <div class="ti-title">Physical barriers</div>
+          <div class="ti-desc">Enclosures, shields, or guards that prevent user contact with a hazardous component</div>
+          <div class="ti-ex">e.g. RF-shielded enclosure around high-power circuitry</div>
+        </div>
+        <div class="t2-item">
+          <div class="ti-icon">⊘</div>
+          <div class="ti-title">Interlocks</div>
+          <div class="ti-desc">Mechanisms that prevent hazardous operation unless safety conditions are met</div>
+          <div class="ti-ex">e.g. door interlock that disables laser emission when access panel is open</div>
+        </div>
+        <div class="t2-item">
+          <div class="ti-icon">◉</div>
+          <div class="ti-title">Alarms &amp; alerts</div>
+          <div class="ti-desc">Audible, visual, or tactile signals that warn of a hazardous condition before harm occurs</div>
+          <div class="ti-ex">e.g. low battery alarm before device reaches unsafe operating range</div>
+        </div>
+        <div class="t2-item">
+          <div class="ti-icon">◀</div>
+          <div class="ti-title">Automatic shutoffs</div>
+          <div class="ti-desc">Fail-safe states that the device enters when a hazardous condition is detected</div>
+          <div class="ti-ex">e.g. thermal cutoff that halts electrosurgical delivery at tissue temperature threshold</div>
+        </div>
+      </div>
+      <div class="t2-note">Tier 2 controls reduce probability or severity — they do not eliminate the underlying hazard.</div>
+    </div>
+
+    <!-- SLIDE 7 -->
+    <div class="slide" id="s7">
+      <div class="eyebrow">Tier 03 — last resort</div>
+      <div class="headline-md" style="margin-bottom: 12px;">Information for Safety</div>
+      <div class="t3-items">
+        <div class="t3-item">
+          <div class="ti3-dot"></div>
+          <div>
+            <div class="ti3-text">Warnings and precautions in labeling</div>
+            <div class="ti3-sub">Contraindications, contraindicated populations, conditions of use that increase risk</div>
+          </div>
+        </div>
+        <div class="t3-item">
+          <div class="ti3-dot"></div>
+          <div>
+            <div class="ti3-text">Instructions for use</div>
+            <div class="ti3-sub">Step-by-step procedures that, when followed, reduce the probability of use error or harm</div>
+          </div>
+        </div>
+        <div class="t3-item">
+          <div class="ti3-dot"></div>
+          <div>
+            <div class="ti3-text">Training requirements</div>
+            <div class="ti3-sub">Mandatory training that must be completed before use — documented and traceable</div>
+          </div>
+        </div>
+        <div class="t3-item">
+          <div class="ti3-dot"></div>
+          <div>
+            <div class="ti3-text">Residual risk disclosure</div>
+            <div class="ti3-sub">Communicating known residual risks to users so they can make informed decisions</div>
+          </div>
+        </div>
+      </div>
+      <div class="t3-callout">
+        <div class="tc3-label">Critical point</div>
+        <div class="tc3-text">A warning label does not fix a design problem. Tier 3 is used when Tiers 1 and 2 have been genuinely exhausted — not skipped.</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8 -->
+    <div class="slide" id="s8">
+      <div class="eyebrow">The decision sequence — mandatory, not advisory</div>
+      <div class="headline-md" style="margin-bottom: 14px;">Work the hierarchy <span class="gold">in order</span></div>
+      <div class="hflow">
+        <div class="hf-node question">Unacceptable risk identified — risk control required</div>
+        <div class="hf-vline"></div>
+        <div class="hf-node question">Can the hazard be eliminated or reduced through <strong>inherently safe design</strong>?</div>
+        <div class="hf-conn">
+          <div class="hf-conn-line"></div>
+          <div class="hf-conn-label">YES</div>
+          <div class="hf-conn-line"></div>
+        </div>
+        <div class="hf-node action t1c">Apply Tier 1: Inherently Safe Design</div>
+        <div class="hf-conn">
+          <div class="hf-conn-line"></div>
+          <div class="hf-conn-label" style="color:var(--red);">NO — then</div>
+          <div class="hf-conn-line"></div>
+        </div>
+        <div class="hf-node question">Can a <strong>protective measure</strong> reduce the risk to an acceptable level?</div>
+        <div class="hf-conn">
+          <div class="hf-conn-line"></div>
+          <div class="hf-conn-label">YES</div>
+          <div class="hf-conn-line"></div>
+        </div>
+        <div class="hf-node action t2c">Apply Tier 2: Protective Measure</div>
+        <div class="hf-conn">
+          <div class="hf-conn-line"></div>
+          <div class="hf-conn-label" style="color:var(--red);">NO — then</div>
+          <div class="hf-conn-line"></div>
+        </div>
+        <div class="hf-node action t3c">Apply Tier 3: Information for Safety</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 9 -->
+    <div class="slide" id="s9">
+      <div class="eyebrow">Two steps — both required, both documented</div>
+      <div class="headline-md" style="margin-bottom: 12px;">Implementation <span class="gold">&amp;</span> Verification</div>
+      <div class="verify-cols">
+        <div class="verify-col impl">
+          <div class="vc-label">Step A</div>
+          <div class="vc-title">Implementation verification</div>
+          <div class="vc-question">"Did we actually put the control in place?"</div>
+          <div class="vc-item">Design record confirms the change was made and released</div>
+          <div class="vc-item">Bill of materials or software version reflects the control</div>
+          <div class="vc-item">Document cross-reference to the risk control record in the file</div>
+        </div>
+        <div class="verify-col effect">
+          <div class="vc-label">Step B</div>
+          <div class="vc-title">Effectiveness verification</div>
+          <div class="vc-question">"Does the control actually reduce the risk?"</div>
+          <div class="vc-item">Test report demonstrates the control performs as intended</div>
+          <div class="vc-item">Residual risk estimate updated based on verified performance</div>
+          <div class="vc-item">Traceability from control to test to updated risk estimate in the file</div>
+        </div>
+      </div>
+      <div class="verify-note">
+        A control that exists but has not been verified for effectiveness is not a closed risk control.<br>
+        Implementation without effectiveness verification leaves the risk open.
+      </div>
+    </div>
+
+    <!-- SLIDE 10 -->
+    <div class="slide" id="s10">
+      <div class="eyebrow">After every control — evaluate what remains</div>
+      <div class="headline-md" style="margin-bottom: 12px;">Residual Risk Evaluation Loop</div>
+      <div class="rloop">
+        <div class="rl-node rl-control">Implement risk control measure</div>
+        <div class="rl-vline"></div>
+        <div class="rl-arrow"></div>
+        <div class="rl-node rl-evaluate">Estimate residual risk</div>
+        <div class="rl-vline"></div>
+        <div class="rl-arrow"></div>
+        <div class="rl-node rl-question">Is residual risk acceptable per criteria?</div>
+        <div style="display:flex;width:100%;gap:0;margin-top:0;">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+            <div class="rl-branch-label-yes">YES</div>
+            <div class="rl-vline"></div>
+            <div class="rl-node rl-proceed" style="font-size:12px;max-width:200px;">Record as residual risk → proceed to completeness check</div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+            <div class="rl-branch-label-no">NO</div>
+            <div class="rl-vline"></div>
+            <div class="rl-no-back">Return to §7.1 — apply additional or different control</div>
+          </div>
+        </div>
+      </div>
+      <div class="rl-note">The loop runs as many times as needed. Each iteration is documented. If residual risk cannot be reduced further, a benefit-risk analysis is required.</div>
+    </div>
+
+    <!-- SLIDE 11 -->
+    <div class="slide" id="s11">
+      <div class="eyebrow">When the loop cannot close</div>
+      <div class="headline-md" style="margin-bottom: 14px;">Benefit-Risk Analysis</div>
+      <div class="br-frame">
+        <div class="br-def">
+          <div class="brd-label">When it applies</div>
+          <div class="brd-text">Residual risk remains unacceptable after all practicable controls have been applied — and further control is not feasible without removing the medical benefit of the device.</div>
+        </div>
+        <div class="br-conditions">
+          <div class="br-cond">
+            <div class="brc-num">01</div>
+            <div>
+              <div class="brc-text">Document that all practicable controls have been applied and their residual risk estimated</div>
+              <div class="brc-sub">The benefit-risk analysis is not a first resort — the record must show what was tried</div>
+            </div>
+          </div>
+          <div class="br-cond">
+            <div class="brc-num">02</div>
+            <div>
+              <div class="brc-text">Determine whether the medical benefits outweigh the remaining risk</div>
+              <div class="brc-sub">Based on clinical evidence, published literature, and state of the art — not optimism</div>
+            </div>
+          </div>
+          <div class="br-cond">
+            <div class="brc-num">03</div>
+            <div>
+              <div class="brc-text">Document the analysis and the decision with full traceability</div>
+              <div class="brc-sub">Management review and approval required — this is a regulated judgment call</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="br-warning">This is not a loophole. It is a documented, evidence-based decision subject to regulatory scrutiny.</div>
+    </div>
+
+    <!-- SLIDE 12 -->
+    <div class="slide" id="s12">
+      <div class="eyebrow">The step founders always skip</div>
+      <div class="headline-md" style="margin-bottom: 12px;">Controls can create <span class="red">new hazards</span></div>
+      <div class="new-hazard-frame">
+        <div class="nh-example">
+          <div class="nh-col original">
+            <div class="nhc-label">Original hazard</div>
+            <div class="nhc-text">Uncontrolled motor continues running if operator releases handle — crush injury risk</div>
+          </div>
+          <div class="nh-col control">
+            <div class="nhc-label">Control applied</div>
+            <div class="nhc-text">Dead-man interlock added: motor stops when handle is released</div>
+          </div>
+          <div class="nh-col new-haz">
+            <div class="nhc-label">New hazard introduced</div>
+            <div class="nhc-text">Interlock failure during active use causes abrupt motor stop — sudden force change during procedure creates new injury pathway</div>
+            <div class="nhc-sub">This new hazard must now be analyzed and controlled</div>
+          </div>
+        </div>
+        <div class="nh-mandate">
+          <div class="nhm-label">ISO 14971 §7.6 — required</div>
+          <div class="nhm-text">After implementing each control, review whether the control itself introduces new hazards or hazardous situations. Any new hazards enter the risk analysis process and are evaluated and controlled in the same way.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 13 -->
+    <div class="slide" id="s13">
+      <div class="eyebrow">Before proceeding — confirm coverage is complete</div>
+      <div class="headline-md" style="margin-bottom: 12px;">Completeness Check</div>
+      <div class="completeness-table">
+        <div class="ct-header">
+          <div>Hazardous situation</div>
+          <div>Evaluation outcome</div>
+          <div>Status</div>
+        </div>
+        <div class="ct-row">
+          <div class="cr-cell">Electrical shock — patient contact with live terminal</div>
+          <div class="cr-cell center ctrl">Controlled</div>
+          <div class="cr-cell center ok">✓ Closed</div>
+        </div>
+        <div class="ct-row">
+          <div class="cr-cell">Thermal burn — heat transfer during extended use</div>
+          <div class="cr-cell center">Acceptable</div>
+          <div class="cr-cell center ok">✓ Residual risk recorded</div>
+        </div>
+        <div class="ct-row">
+          <div class="cr-cell">Use error — incorrect parameter entry by unfamiliar user</div>
+          <div class="cr-cell center ctrl">Controlled</div>
+          <div class="cr-cell center ok">✓ Closed</div>
+        </div>
+        <div class="ct-row">
+          <div class="cr-cell">Contamination — inadequate reprocessing removes sterility</div>
+          <div class="cr-cell center">Acceptable</div>
+          <div class="cr-cell center ok">✓ Residual risk recorded</div>
+        </div>
+        <div class="ct-row">
+          <div class="cr-cell" style="color:var(--red);">Software alarm failure — missed critical alert</div>
+          <div class="cr-cell center open">Not acceptable</div>
+          <div class="cr-cell center open">✕ Open — control required</div>
+        </div>
+      </div>
+      <div class="ct-note">Every row must have a closed status before the risk control process is complete. No open items may proceed to Module 6.</div>
+    </div>
+
+    <!-- SLIDE 14 -->
+    <div class="slide" id="s14">
+      <div class="eyebrow">What goes in the Risk Management File</div>
+      <div class="headline-md" style="margin-bottom: 12px;">Risk Control Documentation</div>
+      <div class="doc-grid">
+        <div class="doc-item">
+          <div class="di-check">✓</div>
+          <div>
+            <div class="di-text">Selected control measures</div>
+            <div class="di-sub">Tier applied, rationale for selection, reference to design record</div>
+          </div>
+        </div>
+        <div class="doc-item">
+          <div class="di-check">✓</div>
+          <div>
+            <div class="di-text">Implementation verification</div>
+            <div class="di-sub">Evidence the control was implemented in the released design</div>
+          </div>
+        </div>
+        <div class="doc-item">
+          <div class="di-check">✓</div>
+          <div>
+            <div class="di-text">Effectiveness verification</div>
+            <div class="di-sub">Test reports or evidence that the control reduces risk as intended</div>
+          </div>
+        </div>
+        <div class="doc-item">
+          <div class="di-check">✓</div>
+          <div>
+            <div class="di-text">Residual risk evaluation</div>
+            <div class="di-sub">Updated risk estimate post-control, evaluated against acceptability criteria</div>
+          </div>
+        </div>
+        <div class="doc-item">
+          <div class="di-check">✓</div>
+          <div>
+            <div class="di-text">Benefit-risk analysis (if performed)</div>
+            <div class="di-sub">Full documented analysis with management approval — only where applicable</div>
+          </div>
+        </div>
+        <div class="doc-item">
+          <div class="di-check">✓</div>
+          <div>
+            <div class="di-text">New hazard review</div>
+            <div class="di-sub">Documentation that each control was assessed for new hazards introduced</div>
+          </div>
+        </div>
+        <div class="doc-item" style="grid-column: 1 / -1;">
+          <div class="di-check">✓</div>
+          <div>
+            <div class="di-text">Completeness confirmation — all hazardous situations addressed</div>
+            <div class="di-sub">Signed statement confirming no open hazardous situations remain before overall residual risk evaluation</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 15 -->
+    <div class="slide" id="s15">
+      <div class="eyebrow">What Dave sees in the field</div>
+      <div class="headline-md" style="margin-bottom: 12px;">Common mistake: Tier 3 applied first</div>
+      <div class="mistake-cols">
+        <div class="mk-col wrong">
+          <div class="mk-header">Broken sequence</div>
+          <div class="mk-step"><span class="mkn">1</span>Unacceptable risk identified — device delivers excessive force under specific load conditions</div>
+          <div class="mk-step broken"><span class="mkn">✕</span>Team adds a warning label: "Do not use under loads exceeding Xkg"</div>
+          <div class="mk-step broken"><span class="mkn">✕</span>Risk is marked as controlled — no design change, no protective measure</div>
+          <div class="mk-step broken"><span class="mkn">✕</span>Submission reviewers ask: why wasn't a design change evaluated first?</div>
+          <div class="mk-step broken"><span class="mkn">✕</span>File has no evidence that Tiers 1 and 2 were considered and found impracticable</div>
+        </div>
+        <div class="mk-divider">vs</div>
+        <div class="mk-col right">
+          <div class="mk-header">Correct sequence</div>
+          <div class="mk-step"><span class="mkn">1</span>Unacceptable risk identified — same excessive force hazard</div>
+          <div class="mk-step"><span class="mkn">2</span>Tier 1 evaluated: redesign force limiter at firmware level — feasible, implemented</div>
+          <div class="mk-step"><span class="mkn">3</span>Residual risk estimated after firmware control — now meets criteria</div>
+          <div class="mk-step"><span class="mkn">4</span>Tier 3 also applied: IFU documents remaining operational limits</div>
+          <div class="mk-step"><span class="mkn">5</span>Full hierarchy documented with rationale at each step</div>
+        </div>
+      </div>
+      <div class="mistake-note">The file must show that Tier 1 was considered. "We added a warning" is not sufficient if a design solution was available.</div>
+    </div>
+
+    <!-- SLIDE 16 -->
+    <div class="slide" id="s16">
+      <div class="closing-quote">
+        <span class="quote-mark">"</span>
+        <div class="quote-text">
+          The hierarchy is not a suggestion. It is the order in which the FDA expects you to have thought about every unacceptable risk in your device.
+        </div>
+        <div class="quote-attr">
+          Base Reality Group <span>— BRG MedTech Risk 101</span>
+        </div>
+        <div class="next-module">
+          <span>Up next: <span class="nm-highlight">Module 6 — Overall Residual Risk</span> — once all controls are in place, we evaluate risk across the entire device</span>
+        </div>
+      </div>
+    </div>
+
+    <button id="nav-prev" aria-label="Previous slide">&#8592;</button>
+    <button id="nav-next" aria-label="Next slide">&#8594;</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var TOTAL = 16;
+  var current = 1;
+  var slides   = document.querySelectorAll('.slide');
+  var navItems = document.querySelectorAll('#slide-nav li');
+  var counter  = document.getElementById('counter');
+  var btnPrev  = document.getElementById('nav-prev');
+  var btnNext  = document.getElementById('nav-next');
+
+  function goTo(n) {
+    if (n < 1 || n > TOTAL) return;
+    slides[current - 1].classList.remove('active');
+    navItems[current - 1].classList.remove('active');
+    current = n;
+    slides[current - 1].classList.add('active');
+    navItems[current - 1].classList.add('active');
+    counter.textContent = current + ' / ' + TOTAL;
+    btnPrev.disabled = current === 1;
+    btnNext.disabled = current === TOTAL;
+    navItems[current - 1].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  btnPrev.disabled = true;
+  btnPrev.addEventListener('click', function () { goTo(current - 1); });
+  btnNext.addEventListener('click', function () { goTo(current + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); goTo(current + 1); }
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   { e.preventDefault(); goTo(current - 1); }
+  });
+  navItems.forEach(function (li) {
+    li.querySelector('button').addEventListener('click', function () {
+      goTo(parseInt(li.dataset.slide, 10));
+    });
+  });
+})();
+</script>
+</body>
+</html>

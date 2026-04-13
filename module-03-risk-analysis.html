@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 3: Risk Analysis — BRG MedTech Risk 101</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --text: #f5f5f5;
+    --gold: #c8a96e;
+    --blue: #2a5caa;
+    --muted: #888888;
+    --sidebar-w: 240px;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow: hidden;
+  }
+
+  #app { display: flex; height: 100vh; }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: #111;
+    border-right: 1px solid #1e1e1e;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    z-index: 10;
+  }
+  #sidebar-header {
+    padding: 20px 16px 14px;
+    border-bottom: 1px solid #1e1e1e;
+  }
+  #sidebar-header .series {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  #sidebar-header .module-label {
+    font-size: 11px;
+    color: var(--gold);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  #sidebar-header .module-title {
+    font-size: 13px;
+    color: var(--text);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+  #slide-nav { list-style: none; padding: 10px 0; flex: 1; }
+  #slide-nav li { padding: 0; }
+  #slide-nav li button {
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px 16px;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.45;
+    transition: color 0.15s, background 0.15s;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  #slide-nav li button .num {
+    color: #444;
+    flex-shrink: 0;
+    font-size: 10px;
+    margin-top: 1px;
+    min-width: 16px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  #slide-nav li button:hover { color: var(--text); background: #181818; }
+  #slide-nav li.active button { color: var(--gold); background: #161410; }
+  #slide-nav li.active button .num { color: var(--gold); }
+  #sidebar-footer {
+    padding: 14px 16px;
+    border-top: 1px solid #1e1e1e;
+    font-size: 10px;
+    color: #333;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── MAIN ── */
+  #main { flex: 1; position: relative; overflow: hidden; }
+  #counter {
+    position: absolute;
+    top: 18px; right: 24px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    z-index: 20;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── SLIDES ── */
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 48px 72px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+    text-align: center;
+  }
+  .slide.active { opacity: 1; pointer-events: all; }
+
+  /* ── NAV ARROWS ── */
+  #nav-prev, #nav-next {
+    position: absolute;
+    bottom: 28px;
+    background: none;
+    border: 1px solid #222;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 8px 18px;
+    font-size: 18px;
+    border-radius: 4px;
+    transition: color 0.15s, border-color 0.15s;
+    z-index: 20;
+  }
+  #nav-prev { left: 28px; }
+  #nav-next { right: 28px; }
+  #nav-prev:hover, #nav-next:hover { color: var(--text); border-color: #444; }
+  #nav-prev:disabled, #nav-next:disabled { opacity: 0.2; cursor: default; }
+
+  /* ── TYPOGRAPHY ── */
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  .headline-xl {
+    font-size: clamp(42px, 6vw, 80px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .headline-lg {
+    font-size: clamp(32px, 4.5vw, 60px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .headline-md {
+    font-size: clamp(22px, 3vw, 40px);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--text);
+  }
+  .sub {
+    font-size: clamp(14px, 1.6vw, 20px);
+    color: var(--muted);
+    margin-top: 16px;
+    line-height: 1.6;
+    max-width: 640px;
+  }
+  .gold  { color: var(--gold); }
+  .blue  { color: var(--blue); }
+  .muted { color: var(--muted); }
+  .red   { color: #c06060; }
+  .rule { width: 48px; height: 2px; background: var(--gold); margin: 24px auto; }
+
+  /* ── S1: TITLE ── */
+  #s1 .brg-tag {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid #2a2216;
+    background: #12100a;
+    padding: 5px 14px;
+    border-radius: 3px;
+    margin-bottom: 32px;
+    display: inline-block;
+  }
+  #s1 .module-badge {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 22px;
+    letter-spacing: 0.06em;
+  }
+
+  /* ── S2: DEFINITION ── */
+  .def-block {
+    border-left: 4px solid var(--gold);
+    padding: 24px 32px;
+    background: #0d0d0d;
+    max-width: 700px;
+    width: 100%;
+    text-align: left;
+    margin: 20px 0;
+  }
+  .def-block .db-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .def-block .db-text {
+    font-size: clamp(18px, 2.4vw, 28px);
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.4;
+  }
+  .def-block .db-source {
+    margin-top: 12px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  /* ── S3: FOUR-STEP FLOW ── */
+  .step-flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    max-width: 760px;
+    width: 100%;
+    margin-top: 24px;
+  }
+  .step-box {
+    flex: 1;
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+    border-top: 3px solid var(--gold);
+    padding: 18px 12px;
+    text-align: center;
+    position: relative;
+  }
+  .step-box .sb-num {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.7;
+    margin-bottom: 6px;
+  }
+  .step-box .sb-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+  .step-box .sb-sub {
+    font-size: 10.5px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  /* connector arrow between steps */
+  .step-arrow {
+    width: 32px;
+    flex-shrink: 0;
+    position: relative;
+    height: 2px;
+    background: #2a2a2a;
+    align-self: center;
+  }
+  .step-arrow::after {
+    content: '';
+    position: absolute;
+    right: -1px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0; height: 0;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 10px solid #3a3a3a;
+  }
+
+  /* ── S4: INTENDED USE LIST ── */
+  .iu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 600px;
+    width: 100%;
+    margin-top: 16px;
+    text-align: left;
+  }
+  .iu-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 12px 18px;
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+    border-left: 3px solid var(--gold);
+  }
+  .iu-item .ii-num {
+    font-size: 10px;
+    color: var(--gold);
+    font-weight: 700;
+    flex-shrink: 0;
+    min-width: 18px;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .iu-item .ii-label {
+    font-size: 13.5px;
+    color: var(--text);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .iu-item .ii-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+
+  /* ── S5: FORESEEABLE MISUSE ── */
+  .misuse-frame {
+    max-width: 660px;
+    width: 100%;
+    margin-top: 16px;
+  }
+  .misuse-def {
+    background: #12100a;
+    border: 1px solid var(--gold);
+    border-bottom: none;
+    padding: 16px 22px;
+    text-align: left;
+  }
+  .misuse-def .md-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .misuse-def .md-text {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .misuse-example {
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+    border-top: none;
+    padding: 16px 22px;
+    text-align: left;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .misuse-example .me-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--blue);
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .misuse-example .me-text {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .misuse-note {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    max-width: 560px;
+  }
+
+  /* ── S6: SAFETY CHARACTERISTICS ── */
+  .sc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 680px;
+    width: 100%;
+    margin-top: 16px;
+    text-align: left;
+  }
+  .sc-col-header {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 0 8px 16px;
+    border-bottom: 1px solid #1e1e1e;
+    margin-bottom: 2px;
+  }
+  .sc-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 14px;
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.4;
+  }
+  .sc-item .si-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+
+  /* ── S7: HAZARD CATEGORIES ── */
+  .hazard-cols {
+    display: flex;
+    gap: 12px;
+    max-width: 800px;
+    width: 100%;
+    margin-top: 16px;
+    align-items: stretch;
+  }
+  .hazard-col {
+    flex: 1;
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+    border-top: 3px solid var(--blue);
+    display: flex;
+    flex-direction: column;
+  }
+  .hazard-col .hc-header {
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid #1e1e1e;
+  }
+  .hazard-col .hc-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+    margin-bottom: 3px;
+  }
+  .hazard-col .hc-ref {
+    font-size: 9.5px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+  .hazard-col .hc-examples {
+    padding: 10px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .hazard-col .hc-ex {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.4;
+    padding: 5px 0;
+    border-bottom: 1px solid #181818;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .hazard-col .hc-ex:last-child { border-bottom: none; }
+  .hazard-col .hc-ex::before {
+    content: '—';
+    color: #333;
+    flex-shrink: 0;
+    font-size: 10px;
+    margin-top: 1px;
+  }
+
+  /* ── S8: HAZARD-TO-HARM CHAIN ── */
+  .harm-chain {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    max-width: 800px;
+    width: 100%;
+    margin-top: 20px;
+  }
+  .harm-node {
+    flex: 1;
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+    padding: 18px 14px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .harm-node:first-child { border-left: 3px solid var(--gold); }
+  .harm-node:last-child  { border-right: 3px solid #c06060; }
+  .harm-node .hn-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .harm-node:last-child .hn-label { color: #c06060; }
+  .harm-node .hn-def {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .harm-node .hn-example {
+    font-size: 10.5px;
+    color: #555;
+    line-height: 1.35;
+    font-style: italic;
+    margin-top: 4px;
+  }
+  .harm-connector {
+    width: 36px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .harm-connector::before {
+    content: '';
+    position: absolute;
+    left: 0; right: 8px;
+    top: 50%;
+    height: 1px;
+    background: #2a2a2a;
+    transform: translateY(-50%);
+  }
+  .harm-connector::after {
+    content: '';
+    position: absolute;
+    right: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0; height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 9px solid #3a3a3a;
+  }
+  .harm-note {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    max-width: 600px;
+  }
+
+  /* ── S9: NORMAL VS FAULT ── */
+  .condition-cols {
+    display: flex;
+    gap: 20px;
+    max-width: 720px;
+    width: 100%;
+    margin-top: 16px;
+    align-items: stretch;
+  }
+  .condition-col {
+    flex: 1;
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+    padding: 20px 20px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .condition-col.normal { border-top: 3px solid var(--blue); }
+  .condition-col.fault  { border-top: 3px solid #c8843e; }
+  .condition-col .cc-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+  .condition-col.normal .cc-label { color: var(--blue); }
+  .condition-col.fault  .cc-label { color: #c8843e; }
+  .condition-col .cc-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .condition-col .cc-item {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 7px 0;
+    border-bottom: 1px solid #181818;
+    line-height: 1.45;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .condition-col .cc-item:last-child { border-bottom: none; }
+  .condition-col .cc-item::before {
+    content: '·';
+    color: #444;
+    flex-shrink: 0;
+  }
+  .condition-note {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* ── S10: RISK MATRIX ── */
+  .matrix-wrap {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .matrix-title-row {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .matrix-outer {
+    display: flex;
+    gap: 6px;
+    align-items: flex-end;
+  }
+  /* Y-axis label */
+  .matrix-y-label {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 2px;
+    align-self: center;
+  }
+  .matrix-body {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .matrix-row {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+  }
+  .matrix-row-label {
+    font-size: 10px;
+    color: var(--muted);
+    width: 68px;
+    text-align: right;
+    padding-right: 8px;
+    flex-shrink: 0;
+    line-height: 1.3;
+  }
+  .m-cell {
+    width: 82px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border-radius: 2px;
+  }
+  .m-low      { background: #0d2010; color: #3a9a55; border: 1px solid #1a3a20; }
+  .m-medium   { background: #1a1800; color: #b89820; border: 1px solid #2a2800; }
+  .m-high     { background: #1a0800; color: #c86030; border: 1px solid #2a1400; }
+  .m-critical { background: #200808; color: #e04040; border: 1px solid #3a1010; }
+  /* column headers */
+  .matrix-col-headers {
+    display: flex;
+    gap: 3px;
+    margin-left: 76px;
+    margin-bottom: 4px;
+  }
+  .matrix-col-header {
+    width: 82px;
+    font-size: 10px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.3;
+  }
+  /* X-axis label */
+  .matrix-x-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 4px;
+    text-align: center;
+  }
+  .matrix-legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 10px;
+    justify-content: center;
+  }
+  .ml-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .ml-dot {
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* ── S11: PROBABILITY SOURCES ── */
+  .prob-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 600px;
+    width: 100%;
+    margin-top: 16px;
+    text-align: left;
+  }
+  .prob-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 12px 18px;
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+    border-left: 3px solid var(--blue);
+  }
+  .prob-item .pi-icon {
+    font-size: 16px;
+    flex-shrink: 0;
+    color: var(--blue);
+    min-width: 22px;
+    text-align: center;
+    margin-top: 1px;
+  }
+  .prob-item .pi-text {
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .prob-item .pi-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+
+  /* ── S12: SEVERITY SCALE ── */
+  .severity-scale {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 640px;
+    width: 100%;
+    margin-top: 16px;
+    text-align: left;
+  }
+  .sev-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 18px;
+    border-radius: 2px;
+  }
+  .sev-row .sr-level {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    min-width: 90px;
+    flex-shrink: 0;
+  }
+  .sev-row .sr-def {
+    font-size: 12.5px;
+    color: var(--text);
+    flex: 1;
+    line-height: 1.4;
+  }
+  .sev-row .sr-ex {
+    font-size: 11px;
+    color: #666;
+    min-width: 140px;
+    text-align: right;
+    line-height: 1.3;
+    flex-shrink: 0;
+  }
+  /* color variants */
+  .sev-1 { background: #0a160c; border: 1px solid #1a2a1e; }
+  .sev-1 .sr-level { color: #3a9a55; }
+  .sev-2 { background: #141600; border: 1px solid #282a00; }
+  .sev-2 .sr-level { color: #9a9820; }
+  .sev-3 { background: #161200; border: 1px solid #2a2200; }
+  .sev-3 .sr-level { color: #c8a020; }
+  .sev-4 { background: #160a00; border: 1px solid #2a1800; }
+  .sev-4 .sr-level { color: #c86030; }
+  .sev-5 { background: #160404; border: 1px solid #2a0c0c; }
+  .sev-5 .sr-level { color: #e04040; }
+
+  /* ── S13: NO PROBABILITY ── */
+  .noprob-frame {
+    max-width: 640px;
+    width: 100%;
+    margin-top: 12px;
+  }
+  .noprob-situation {
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+    border-left: 3px solid #c8843e;
+    padding: 16px 22px;
+    text-align: left;
+    margin-bottom: 16px;
+  }
+  .noprob-situation .ns-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #c8843e;
+    margin-bottom: 6px;
+  }
+  .noprob-situation .ns-text {
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .noprob-steps {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .noprob-step {
+    flex: 1;
+    min-width: 160px;
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+    padding: 14px 16px;
+    text-align: left;
+  }
+  .noprob-step .np-num {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .noprob-step .np-text {
+    font-size: 12.5px;
+    color: var(--text);
+    line-height: 1.4;
+  }
+  .noprob-step .np-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  /* ── S14: OUTPUTS CHECKLIST ── */
+  .output-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    max-width: 680px;
+    width: 100%;
+    margin-top: 16px;
+    text-align: left;
+  }
+  .output-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+  }
+  .output-item .oi-check {
+    font-size: 12px;
+    color: #3a9a55;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .output-item .oi-text {
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.4;
+    font-weight: 500;
+  }
+  .output-item .oi-sub {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 3px;
+    line-height: 1.35;
+  }
+
+  /* ── S15: COMMON MISTAKE ── */
+  .mistake-flow {
+    display: flex;
+    gap: 0;
+    max-width: 720px;
+    width: 100%;
+    margin-top: 20px;
+  }
+  .mf-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .mf-header {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .mf-col.wrong-col .mf-header { background: #1a0808; color: #c06060; }
+  .mf-col.right-col .mf-header { background: #081a0a; color: #3a9a55; }
+  .mf-step {
+    padding: 12px 16px;
+    font-size: 12px;
+    color: var(--text);
+    border: 1px solid #1e1e1e;
+    border-top: none;
+    line-height: 1.4;
+    text-align: left;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .mf-step .ms-num {
+    font-size: 10px;
+    color: #444;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    min-width: 16px;
+    margin-top: 1px;
+  }
+  .mf-step.gap-step {
+    background: #160404;
+    border-left: 3px solid #c06060;
+    color: #c06060;
+  }
+  .mf-step.gap-step .ms-num { color: #c06060; }
+  .mf-divider {
+    width: 40px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0d0d0d;
+    border-top: 1px solid #1e1e1e;
+    border-bottom: 1px solid #1e1e1e;
+    font-size: 18px;
+    color: #2a2a2a;
+    margin-top: 33px;
+  }
+  .mistake-note {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    max-width: 560px;
+  }
+
+  /* ── S16: CLOSING ── */
+  #s16 { background: #070707; }
+  .closing-quote { max-width: 720px; text-align: left; }
+  .closing-quote .quote-mark {
+    font-size: 80px;
+    line-height: 0.6;
+    color: var(--gold);
+    opacity: 0.3;
+    margin-bottom: 20px;
+    display: block;
+  }
+  .closing-quote .quote-text {
+    font-size: clamp(18px, 2.4vw, 30px);
+    font-weight: 500;
+    line-height: 1.55;
+    color: var(--text);
+    font-style: italic;
+  }
+  .closing-quote .quote-attr {
+    margin-top: 28px;
+    font-size: 13px;
+    color: var(--gold);
+    letter-spacing: 0.06em;
+    font-style: normal;
+    font-weight: 600;
+  }
+  .closing-quote .quote-attr span { color: var(--muted); font-weight: 400; }
+  .next-module {
+    margin-top: 36px;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .next-module::before {
+    content: '';
+    display: block;
+    width: 24px; height: 1px;
+    background: var(--gold);
+  }
+  .next-module .nm-highlight { color: var(--gold); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ── SIDEBAR ── -->
+  <nav id="sidebar">
+    <div id="sidebar-header">
+      <div class="series">BRG MedTech Risk 101</div>
+      <div class="module-label">Module 3 of 7</div>
+      <div class="module-title">Risk Analysis</div>
+    </div>
+    <ul id="slide-nav">
+      <li data-slide="1"  class="active"><button><span class="num">1</span>Title</button></li>
+      <li data-slide="2" ><button><span class="num">2</span>What Risk Analysis Is</button></li>
+      <li data-slide="3" ><button><span class="num">3</span>The Four Steps</button></li>
+      <li data-slide="4" ><button><span class="num">4</span>Step 1: Intended Use</button></li>
+      <li data-slide="5" ><button><span class="num">5</span>Foreseeable Misuse</button></li>
+      <li data-slide="6" ><button><span class="num">6</span>Step 2: Safety Characteristics</button></li>
+      <li data-slide="7" ><button><span class="num">7</span>Step 3: Hazard Identification</button></li>
+      <li data-slide="8" ><button><span class="num">8</span>Hazard vs Hazardous Situation</button></li>
+      <li data-slide="9" ><button><span class="num">9</span>Normal AND Fault Conditions</button></li>
+      <li data-slide="10"><button><span class="num">10</span>Step 4: Risk Estimation</button></li>
+      <li data-slide="11"><button><span class="num">11</span>Probability Sources</button></li>
+      <li data-slide="12"><button><span class="num">12</span>Severity Scale</button></li>
+      <li data-slide="13"><button><span class="num">13</span>When P Cannot Be Estimated</button></li>
+      <li data-slide="14"><button><span class="num">14</span>What Gets Documented</button></li>
+      <li data-slide="15"><button><span class="num">15</span>Common Mistake</button></li>
+      <li data-slide="16"><button><span class="num">16</span>Closing</button></li>
+    </ul>
+    <div id="sidebar-footer">Base Reality Group LLC</div>
+  </nav>
+
+  <!-- ── MAIN ── -->
+  <div id="main">
+    <div id="counter">1 / 16</div>
+
+    <!-- SLIDE 1 -->
+    <div class="slide active" id="s1">
+      <div class="brg-tag">Base Reality Group</div>
+      <div class="headline-xl">Risk Analysis:<br><span class="gold">Finding What Can Go Wrong</span></div>
+      <div class="rule"></div>
+      <div class="sub">ISO 14971 · Intended Use → Hazards → Risk Estimates</div>
+      <div class="module-badge">Module 3 of 7 — Risk Analysis</div>
+    </div>
+
+    <!-- SLIDE 2 -->
+    <div class="slide" id="s2">
+      <div class="eyebrow">ISO 14971 §3.19</div>
+      <div class="def-block">
+        <div class="db-label">Risk Analysis — Definition</div>
+        <div class="db-text">"The systematic use of available information to identify hazards and estimate risk."</div>
+        <div class="db-source">ISO 14971:2019 — §3.19</div>
+      </div>
+      <div class="sub" style="max-width: 580px;">
+        Systematic. Not a brainstorm. Not a gut-check.<br>
+        A defined process that produces documented, traceable outputs.
+      </div>
+    </div>
+
+    <!-- SLIDE 3 -->
+    <div class="slide" id="s3">
+      <div class="eyebrow">The process — four steps in sequence</div>
+      <div class="headline-md" style="margin-bottom: 20px;">Each step feeds the next</div>
+      <div class="step-flow">
+        <div class="step-box">
+          <div class="sb-num">Step 01</div>
+          <div class="sb-title">Intended Use</div>
+          <div class="sb-sub">Define how the device is used — and misused</div>
+        </div>
+        <div class="step-arrow"></div>
+        <div class="step-box">
+          <div class="sb-num">Step 02</div>
+          <div class="sb-title">Safety Characteristics</div>
+          <div class="sb-sub">What qualities of the device could affect safety?</div>
+        </div>
+        <div class="step-arrow"></div>
+        <div class="step-box">
+          <div class="sb-num">Step 03</div>
+          <div class="sb-title">Hazard Identification</div>
+          <div class="sb-sub">Systematically find every potential source of harm</div>
+        </div>
+        <div class="step-arrow"></div>
+        <div class="step-box">
+          <div class="sb-num">Step 04</div>
+          <div class="sb-title">Risk Estimation</div>
+          <div class="sb-sub">Assign probability and severity to each hazardous situation</div>
+        </div>
+      </div>
+      <div class="sub" style="margin-top: 20px;">
+        You cannot skip or reorder these steps.<br>
+        Incomplete intended use produces incomplete hazard identification.
+      </div>
+    </div>
+
+    <!-- SLIDE 4 -->
+    <div class="slide" id="s4">
+      <div class="eyebrow">Step 01</div>
+      <div class="headline-md" style="margin-bottom: 14px;">Intended Use — document it <span class="gold">first</span></div>
+      <div class="iu-list">
+        <div class="iu-item">
+          <div class="ii-num">01</div>
+          <div>
+            <div class="ii-label">Medical indication</div>
+            <div class="ii-sub">The condition or disease the device is intended to diagnose, treat, or monitor</div>
+          </div>
+        </div>
+        <div class="iu-item">
+          <div class="ii-num">02</div>
+          <div>
+            <div class="ii-label">Patient population</div>
+            <div class="ii-sub">Age, weight range, comorbidities, contraindications — who it is and is not intended for</div>
+          </div>
+        </div>
+        <div class="iu-item">
+          <div class="ii-num">03</div>
+          <div>
+            <div class="ii-label">User profile</div>
+            <div class="ii-sub">Who operates the device — trained clinician, layperson, or patient self-administration</div>
+          </div>
+        </div>
+        <div class="iu-item">
+          <div class="ii-num">04</div>
+          <div>
+            <div class="ii-label">Use environment</div>
+            <div class="ii-sub">OR, ICU, home, ambulance, field — environment determines the hazard context</div>
+          </div>
+        </div>
+        <div class="iu-item">
+          <div class="ii-num">05</div>
+          <div>
+            <div class="ii-label">Operating principle</div>
+            <div class="ii-sub">How the device works — the physical, chemical, or biological mechanism of action</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5 -->
+    <div class="slide" id="s5">
+      <div class="eyebrow">Step 01 — part founders always miss</div>
+      <div class="headline-md" style="margin-bottom: 16px;">Reasonably Foreseeable Misuse</div>
+      <div class="misuse-frame">
+        <div class="misuse-def">
+          <div class="md-label">Definition</div>
+          <div class="md-text">Use of a device in a way not intended by the manufacturer, but which can result from readily predictable human behavior — including the behavior of trained clinicians under stress.</div>
+        </div>
+        <div class="misuse-example">
+          <div class="me-label">Example</div>
+          <div class="me-text">A surgical stapler intended for GI anastomosis is used off-label on tissue outside its validated thickness range. The staple line fails. This use is not recommended — but it is foreseeable, and it must be in your risk analysis.</div>
+        </div>
+      </div>
+      <div class="misuse-note">
+        If a misuse is predictable from human behavior, the standard expects you to have identified it.<br>
+        "We didn't intend that use" is not an acceptable audit response.
+      </div>
+    </div>
+
+    <!-- SLIDE 6 -->
+    <div class="slide" id="s6">
+      <div class="eyebrow">Step 02</div>
+      <div class="headline-md" style="margin-bottom: 14px;">Safety Characteristics</div>
+      <div class="sub" style="margin-top: 0; margin-bottom: 16px; font-size: 13px;">What qualities of the device could affect patient or user safety?</div>
+      <div class="sc-grid">
+        <div>
+          <div class="sc-col-header">Qualitative characteristics</div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">
+            <div class="sc-item"><div class="si-dot"></div>Contact with patient tissue or fluids</div>
+            <div class="sc-item"><div class="si-dot"></div>Sterility requirements</div>
+            <div class="sc-item"><div class="si-dot"></div>Implantable or body-contacting materials</div>
+            <div class="sc-item"><div class="si-dot"></div>User interface and labeling</div>
+            <div class="sc-item"><div class="si-dot"></div>Single-use vs. reusable design</div>
+          </div>
+        </div>
+        <div>
+          <div class="sc-col-header">Quantitative characteristics</div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">
+            <div class="sc-item"><div class="si-dot"></div>Electrical energy delivered (voltage, current)</div>
+            <div class="sc-item"><div class="si-dot"></div>Mechanical force or pressure applied</div>
+            <div class="sc-item"><div class="si-dot"></div>Drug or agent dosage and delivery rate</div>
+            <div class="sc-item"><div class="si-dot"></div>Software alarm thresholds and timing</div>
+            <div class="sc-item"><div class="si-dot"></div>Dimensional tolerances affecting fit or function</div>
+          </div>
+        </div>
+      </div>
+      <div class="sub" style="font-size: 12px; margin-top: 12px;">
+        ISO 14971 Annex A provides a prompt list. Use it.
+      </div>
+    </div>
+
+    <!-- SLIDE 7 -->
+    <div class="slide" id="s7">
+      <div class="eyebrow">Step 03 — ISO 14971 Annex C</div>
+      <div class="headline-md" style="margin-bottom: 14px;">Hazard Identification — Three Categories</div>
+      <div class="hazard-cols">
+        <div class="hazard-col">
+          <div class="hc-header">
+            <div class="hc-title">Energy Hazards</div>
+            <div class="hc-ref">Annex C.2</div>
+          </div>
+          <div class="hc-examples">
+            <div class="hc-ex">Electrical energy — shock, burn, ignition</div>
+            <div class="hc-ex">Thermal energy — tissue burns, hypothermia</div>
+            <div class="hc-ex">Mechanical energy — excessive force, vibration</div>
+            <div class="hc-ex">Ionizing radiation — X-ray, gamma, particle</div>
+            <div class="hc-ex">Acoustic energy — ultrasound, pressure wave</div>
+            <div class="hc-ex">Kinetic energy — moving parts, projectiles</div>
+          </div>
+        </div>
+        <div class="hazard-col">
+          <div class="hc-header">
+            <div class="hc-title">Biological &amp; Chemical Hazards</div>
+            <div class="hc-ref">Annex C.3</div>
+          </div>
+          <div class="hc-examples">
+            <div class="hc-ex">Biocompatibility — cytotoxicity, sensitization</div>
+            <div class="hc-ex">Contamination — microbial, particulate, pyrogen</div>
+            <div class="hc-ex">Reuse or cross-contamination</div>
+            <div class="hc-ex">Degradation products from materials</div>
+            <div class="hc-ex">Allergenic or toxic substances leached</div>
+            <div class="hc-ex">Sterility failure or reprocessing error</div>
+          </div>
+        </div>
+        <div class="hazard-col">
+          <div class="hc-header">
+            <div class="hc-title">Performance-Related Hazards</div>
+            <div class="hc-ref">Annex C.4 / C.5</div>
+          </div>
+          <div class="hc-examples">
+            <div class="hc-ex">Incorrect output — wrong dose, wrong value</div>
+            <div class="hc-ex">Failure to perform intended function</div>
+            <div class="hc-ex">Software error — incorrect algorithm output</div>
+            <div class="hc-ex">Alarm failure — missed alert, false alarm</div>
+            <div class="hc-ex">Usability — use error from poor interface design</div>
+            <div class="hc-ex">Interruption of power or signal supply</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8 -->
+    <div class="slide" id="s8">
+      <div class="eyebrow">Step 03 — critical distinction</div>
+      <div class="headline-md" style="margin-bottom: 18px;">Hazard → Hazardous Situation → Harm</div>
+      <div class="harm-chain">
+        <div class="harm-node">
+          <div class="hn-label">Hazard</div>
+          <div class="hn-def">Potential source of harm — a property or condition</div>
+          <div class="hn-example">High-voltage electrical output</div>
+        </div>
+        <div class="harm-connector"></div>
+        <div class="harm-node">
+          <div class="hn-label" style="color: var(--muted);">Sequence of Events</div>
+          <div class="hn-def">The foreseeable chain linking hazard to exposure</div>
+          <div class="hn-example">Insulation failure during patient contact</div>
+        </div>
+        <div class="harm-connector"></div>
+        <div class="harm-node">
+          <div class="hn-label" style="color: var(--blue);">Hazardous Situation</div>
+          <div class="hn-def">Circumstance in which people are exposed to the hazard</div>
+          <div class="hn-example">Patient receiving therapy at time of failure</div>
+        </div>
+        <div class="harm-connector"></div>
+        <div class="harm-node">
+          <div class="hn-label">Harm</div>
+          <div class="hn-def">Physical injury or damage to health</div>
+          <div class="hn-example">Electrical burn or cardiac arrhythmia</div>
+        </div>
+      </div>
+      <div class="harm-note">
+        Risk is estimated at the hazardous situation level — not at the hazard level.<br>
+        Many founders estimate risk for the hazard itself. That skips the critical step.
+      </div>
+    </div>
+
+    <!-- SLIDE 9 -->
+    <div class="slide" id="s9">
+      <div class="eyebrow">Step 03 — both conditions required</div>
+      <div class="headline-md" style="margin-bottom: 16px;">Normal <span class="gold">AND</span> Fault Conditions</div>
+      <div class="condition-cols">
+        <div class="condition-col normal">
+          <div class="cc-label">Normal operation</div>
+          <div class="cc-title">Hazards present when everything works as designed</div>
+          <div class="cc-item">Thermal output during normal therapy delivery</div>
+          <div class="cc-item">Electrical fields from normal device operation</div>
+          <div class="cc-item">User interaction with controls during routine use</div>
+          <div class="cc-item">Patient movement or positioning during treatment</div>
+        </div>
+        <div class="condition-col fault">
+          <div class="cc-label">Fault conditions</div>
+          <div class="cc-title">Hazards that emerge when something fails or is used incorrectly</div>
+          <div class="cc-item">Software crash or watchdog timeout during active therapy</div>
+          <div class="cc-item">Sensor failure producing erroneous output values</div>
+          <div class="cc-item">Mechanical failure under patient-applied load</div>
+          <div class="cc-item">Power supply loss or uncontrolled restart</div>
+        </div>
+      </div>
+      <div class="condition-note muted" style="margin-top: 14px; font-size: 12px;">
+        A hazard log that only covers normal operation is incomplete — full stop.
+      </div>
+    </div>
+
+    <!-- SLIDE 10 -->
+    <div class="slide" id="s10">
+      <div class="eyebrow">Step 04</div>
+      <div class="headline-md" style="margin-bottom: 6px;">Risk Estimation</div>
+      <div class="matrix-wrap">
+        <div class="matrix-col-headers">
+          <div class="matrix-col-header">Negligible</div>
+          <div class="matrix-col-header">Minor</div>
+          <div class="matrix-col-header">Serious</div>
+          <div class="matrix-col-header">Critical</div>
+          <div class="matrix-col-header">Catastrophic</div>
+        </div>
+        <div class="matrix-outer">
+          <div class="matrix-y-label">Probability</div>
+          <div class="matrix-body">
+            <div class="matrix-row">
+              <div class="matrix-row-label">Frequent</div>
+              <div class="m-cell m-medium">Med</div>
+              <div class="m-cell m-high">High</div>
+              <div class="m-cell m-critical">Critical</div>
+              <div class="m-cell m-critical">Critical</div>
+              <div class="m-cell m-critical">Critical</div>
+            </div>
+            <div class="matrix-row">
+              <div class="matrix-row-label">Probable</div>
+              <div class="m-cell m-low">Low</div>
+              <div class="m-cell m-medium">Med</div>
+              <div class="m-cell m-high">High</div>
+              <div class="m-cell m-critical">Critical</div>
+              <div class="m-cell m-critical">Critical</div>
+            </div>
+            <div class="matrix-row">
+              <div class="matrix-row-label">Occasional</div>
+              <div class="m-cell m-low">Low</div>
+              <div class="m-cell m-medium">Med</div>
+              <div class="m-cell m-high">High</div>
+              <div class="m-cell m-high">High</div>
+              <div class="m-cell m-critical">Critical</div>
+            </div>
+            <div class="matrix-row">
+              <div class="matrix-row-label">Remote</div>
+              <div class="m-cell m-low">Low</div>
+              <div class="m-cell m-low">Low</div>
+              <div class="m-cell m-medium">Med</div>
+              <div class="m-cell m-high">High</div>
+              <div class="m-cell m-high">High</div>
+            </div>
+            <div class="matrix-row">
+              <div class="matrix-row-label">Improbable</div>
+              <div class="m-cell m-low">Low</div>
+              <div class="m-cell m-low">Low</div>
+              <div class="m-cell m-low">Low</div>
+              <div class="m-cell m-medium">Med</div>
+              <div class="m-cell m-high">High</div>
+            </div>
+          </div>
+        </div>
+        <div class="matrix-x-label">Severity →</div>
+        <div class="matrix-legend">
+          <div class="ml-item"><div class="ml-dot" style="background:#0d2010;border:1px solid #3a9a55;"></div>Low</div>
+          <div class="ml-item"><div class="ml-dot" style="background:#1a1800;border:1px solid #b89820;"></div>Medium</div>
+          <div class="ml-item"><div class="ml-dot" style="background:#1a0800;border:1px solid #c86030;"></div>High</div>
+          <div class="ml-item"><div class="ml-dot" style="background:#200808;border:1px solid #e04040;"></div>Critical</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 11 -->
+    <div class="slide" id="s11">
+      <div class="eyebrow">Step 04 — probability</div>
+      <div class="headline-md" style="margin-bottom: 14px;">Accepted data sources for probability</div>
+      <div class="prob-list">
+        <div class="prob-item">
+          <div class="pi-icon">◎</div>
+          <div>
+            <div class="pi-text">Published standards and scientific literature</div>
+            <div class="pi-sub">Component failure rates, material degradation data, established clinical complication rates</div>
+          </div>
+        </div>
+        <div class="prob-item">
+          <div class="pi-icon">◎</div>
+          <div>
+            <div class="pi-text">Field data from similar devices</div>
+            <div class="pi-sub">Complaint data, MDRs, post-market surveillance from comparable predicate devices</div>
+          </div>
+        </div>
+        <div class="prob-item">
+          <div class="pi-icon">◎</div>
+          <div>
+            <div class="pi-text">Usability and human factors studies</div>
+            <div class="pi-sub">Observed use error rates from formative and summative evaluations</div>
+          </div>
+        </div>
+        <div class="prob-item">
+          <div class="pi-icon">◎</div>
+          <div>
+            <div class="pi-text">Clinical evidence and investigation data</div>
+            <div class="pi-sub">Data from clinical trials or bench testing relevant to the hazardous situation</div>
+          </div>
+        </div>
+        <div class="prob-item">
+          <div class="pi-icon">◎</div>
+          <div>
+            <div class="pi-text">Expert opinion — documented and traceable</div>
+            <div class="pi-sub">Acceptable when other data is unavailable. Must identify the expert and rationale in the file.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 12 -->
+    <div class="slide" id="s12">
+      <div class="eyebrow">Step 04 — severity</div>
+      <div class="headline-md" style="margin-bottom: 14px;">How bad could it be?</div>
+      <div class="severity-scale">
+        <div class="sev-row sev-1">
+          <div class="sr-level">Negligible</div>
+          <div class="sr-def">No injury or temporary discomfort — no medical intervention required</div>
+          <div class="sr-ex">Mild skin irritation, temporary redness</div>
+        </div>
+        <div class="sev-row sev-2">
+          <div class="sr-level">Minor</div>
+          <div class="sr-def">Minor injury — reversible, does not require professional medical intervention</div>
+          <div class="sr-ex">Small laceration, bruising, short-term pain</div>
+        </div>
+        <div class="sev-row sev-3">
+          <div class="sr-level">Serious</div>
+          <div class="sr-def">Significant injury — requires professional medical intervention, may be reversible</div>
+          <div class="sr-ex">Infection requiring antibiotics, wound reopening</div>
+        </div>
+        <div class="sev-row sev-4">
+          <div class="sr-level">Critical</div>
+          <div class="sr-def">Permanent or severe injury — long-term impairment of function or structure</div>
+          <div class="sr-ex">Nerve damage, organ injury, permanent disability</div>
+        </div>
+        <div class="sev-row sev-5">
+          <div class="sr-level">Catastrophic</div>
+          <div class="sr-def">Death or life-threatening injury — irreversible</div>
+          <div class="sr-ex">Cardiac arrest, fatal hemorrhage, fatal embolism</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 13 -->
+    <div class="slide" id="s13">
+      <div class="eyebrow">Step 04 — when data is missing</div>
+      <div class="headline-md" style="margin-bottom: 14px;">When you cannot estimate probability</div>
+      <div class="noprob-frame">
+        <div class="noprob-situation">
+          <div class="ns-label">The situation</div>
+          <div class="ns-text">No credible data exists to estimate the probability of a particular hazardous situation. This happens. Especially with novel devices or rare failure modes.</div>
+        </div>
+        <div class="noprob-steps">
+          <div class="noprob-step">
+            <div class="np-num">Do this</div>
+            <div class="np-text">Document the hazardous situation anyway</div>
+            <div class="np-sub">Record it in the hazard log with a note that probability cannot be estimated from available data</div>
+          </div>
+          <div class="noprob-step">
+            <div class="np-num">Then this</div>
+            <div class="np-text">Carry it forward to risk evaluation</div>
+            <div class="np-sub">ISO 14971 allows you to evaluate these separately — treat them with the same rigor as estimated risks</div>
+          </div>
+          <div class="noprob-step">
+            <div class="np-num">And this</div>
+            <div class="np-text">Apply risk controls regardless</div>
+            <div class="np-sub">An unknown probability is not an acceptable residual risk. Apply controls and re-evaluate.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 14 -->
+    <div class="slide" id="s14">
+      <div class="eyebrow">The outputs — what goes in the file</div>
+      <div class="headline-md" style="margin-bottom: 14px;">Risk Analysis Documentation</div>
+      <div class="output-grid">
+        <div class="output-item">
+          <div class="oi-check">✓</div>
+          <div>
+            <div class="oi-text">Device identification</div>
+            <div class="oi-sub">Name, model, version, hardware and software revision</div>
+          </div>
+        </div>
+        <div class="output-item">
+          <div class="oi-check">✓</div>
+          <div>
+            <div class="oi-text">Analyst identification</div>
+            <div class="oi-sub">Who performed the analysis and their documented competence</div>
+          </div>
+        </div>
+        <div class="output-item">
+          <div class="oi-check">✓</div>
+          <div>
+            <div class="oi-text">Scope and date</div>
+            <div class="oi-sub">What is covered, revision history, date performed</div>
+          </div>
+        </div>
+        <div class="output-item">
+          <div class="oi-check">✓</div>
+          <div>
+            <div class="oi-text">Intended use and foreseeable misuse</div>
+            <div class="oi-sub">Full documented definition, including the population and environment</div>
+          </div>
+        </div>
+        <div class="output-item">
+          <div class="oi-check">✓</div>
+          <div>
+            <div class="oi-text">Safety characteristics</div>
+            <div class="oi-sub">The properties identified in Step 2 that could affect safety</div>
+          </div>
+        </div>
+        <div class="output-item">
+          <div class="oi-check">✓</div>
+          <div>
+            <div class="oi-text">Identified hazards and hazardous situations</div>
+            <div class="oi-sub">Categorized, with the sequence of events linking hazard to harm</div>
+          </div>
+        </div>
+        <div class="output-item" style="grid-column: 1 / -1;">
+          <div class="oi-check">✓</div>
+          <div>
+            <div class="oi-text">Risk estimates — probability, severity, and resulting risk level for each hazardous situation</div>
+            <div class="oi-sub">With documented data sources or expert rationale for each estimate</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 15 -->
+    <div class="slide" id="s15">
+      <div class="eyebrow">What Dave sees in the field</div>
+      <div class="headline-md" style="margin-bottom: 14px;">The most common mistake</div>
+      <div class="mistake-flow">
+        <div class="mf-col wrong-col">
+          <div class="mf-header">Wrong sequence</div>
+          <div class="mf-step"><span class="ms-num">1</span>Team starts identifying hazards immediately</div>
+          <div class="mf-step gap-step"><span class="ms-num">—</span>Intended use never formally documented</div>
+          <div class="mf-step gap-step"><span class="ms-num">—</span>Foreseeable misuse never considered</div>
+          <div class="mf-step"><span class="ms-num">2</span>Hazard log looks complete on paper</div>
+          <div class="mf-step gap-step"><span class="ms-num">✕</span>Entire use-error hazard category is missing</div>
+        </div>
+        <div class="mf-divider">vs</div>
+        <div class="mf-col right-col">
+          <div class="mf-header">Right sequence</div>
+          <div class="mf-step"><span class="ms-num">1</span>Intended use fully defined and approved</div>
+          <div class="mf-step"><span class="ms-num">2</span>Foreseeable misuse identified and documented</div>
+          <div class="mf-step"><span class="ms-num">3</span>Safety characteristics enumerated</div>
+          <div class="mf-step"><span class="ms-num">4</span>Hazard identification runs against all of the above</div>
+          <div class="mf-step"><span class="ms-num">5</span>Nothing falls through the gaps</div>
+        </div>
+      </div>
+      <div class="mistake-note">
+        Use-error hazards are the most common missing category. They require foreseeable misuse to be in place first.
+      </div>
+    </div>
+
+    <!-- SLIDE 16 -->
+    <div class="slide" id="s16">
+      <div class="closing-quote">
+        <span class="quote-mark">"</span>
+        <div class="quote-text">
+          You cannot control a risk you have not found.<br>Risk analysis is how you find all of them.
+        </div>
+        <div class="quote-attr">
+          Base Reality Group <span>— BRG MedTech Risk 101</span>
+        </div>
+        <div class="next-module">
+          <span>Up next: <span class="nm-highlight">Module 4 — Risk Evaluation</span></span>
+        </div>
+      </div>
+    </div>
+
+    <button id="nav-prev" aria-label="Previous slide">&#8592;</button>
+    <button id="nav-next" aria-label="Next slide">&#8594;</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var TOTAL = 16;
+  var current = 1;
+  var slides   = document.querySelectorAll('.slide');
+  var navItems = document.querySelectorAll('#slide-nav li');
+  var counter  = document.getElementById('counter');
+  var btnPrev  = document.getElementById('nav-prev');
+  var btnNext  = document.getElementById('nav-next');
+
+  function goTo(n) {
+    if (n < 1 || n > TOTAL) return;
+    slides[current - 1].classList.remove('active');
+    navItems[current - 1].classList.remove('active');
+    current = n;
+    slides[current - 1].classList.add('active');
+    navItems[current - 1].classList.add('active');
+    counter.textContent = current + ' / ' + TOTAL;
+    btnPrev.disabled = current === 1;
+    btnNext.disabled = current === TOTAL;
+    navItems[current - 1].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  btnPrev.disabled = true;
+  btnPrev.addEventListener('click', function () { goTo(current - 1); });
+  btnNext.addEventListener('click', function () { goTo(current + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); goTo(current + 1); }
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   { e.preventDefault(); goTo(current - 1); }
+  });
+  navItems.forEach(function (li) {
+    li.querySelector('button').addEventListener('click', function () {
+      goTo(parseInt(li.dataset.slide, 10));
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 4: Risk Evaluation — BRG MedTech Risk 101</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --text: #f5f5f5;
+    --gold: #c8a96e;
+    --blue: #2a5caa;
+    --muted: #888888;
+    --sidebar-w: 240px;
+    --green: #3a9a55;
+    --red: #c06060;
+    --amber: #c8843e;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow: hidden;
+  }
+
+  #app { display: flex; height: 100vh; }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: #111;
+    border-right: 1px solid #1e1e1e;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    z-index: 10;
+  }
+  #sidebar-header { padding: 20px 16px 14px; border-bottom: 1px solid #1e1e1e; }
+  #sidebar-header .series { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  #sidebar-header .module-label { font-size: 11px; color: var(--gold); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+  #sidebar-header .module-title { font-size: 13px; color: var(--text); margin-top: 4px; line-height: 1.4; }
+  #slide-nav { list-style: none; padding: 10px 0; flex: 1; }
+  #slide-nav li { padding: 0; }
+  #slide-nav li button {
+    width: 100%; text-align: left; background: none; border: none; cursor: pointer;
+    padding: 8px 16px; font-size: 11.5px; color: var(--muted); line-height: 1.45;
+    transition: color 0.15s, background 0.15s; display: flex; align-items: flex-start; gap: 8px;
+  }
+  #slide-nav li button .num { color: #444; flex-shrink: 0; font-size: 10px; margin-top: 1px; min-width: 16px; text-align: right; font-variant-numeric: tabular-nums; }
+  #slide-nav li button:hover { color: var(--text); background: #181818; }
+  #slide-nav li.active button { color: var(--gold); background: #161410; }
+  #slide-nav li.active button .num { color: var(--gold); }
+  #sidebar-footer { padding: 14px 16px; border-top: 1px solid #1e1e1e; font-size: 10px; color: #333; letter-spacing: 0.04em; }
+
+  /* ── MAIN ── */
+  #main { flex: 1; position: relative; overflow: hidden; }
+  #counter { position: absolute; top: 18px; right: 24px; font-size: 11px; color: var(--muted); letter-spacing: 0.08em; z-index: 20; font-variant-numeric: tabular-nums; }
+
+  /* ── SLIDES ── */
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 48px 72px; opacity: 0; pointer-events: none;
+    transition: opacity 0.35s ease; text-align: center;
+  }
+  .slide.active { opacity: 1; pointer-events: all; }
+
+  /* ── NAV ARROWS ── */
+  #nav-prev, #nav-next {
+    position: absolute; bottom: 28px; background: none; border: 1px solid #222;
+    color: var(--muted); cursor: pointer; padding: 8px 18px; font-size: 18px;
+    border-radius: 4px; transition: color 0.15s, border-color 0.15s; z-index: 20;
+  }
+  #nav-prev { left: 28px; } #nav-next { right: 28px; }
+  #nav-prev:hover, #nav-next:hover { color: var(--text); border-color: #444; }
+  #nav-prev:disabled, #nav-next:disabled { opacity: 0.2; cursor: default; }
+
+  /* ── TYPOGRAPHY ── */
+  .eyebrow { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; }
+  .headline-xl { font-size: clamp(42px, 6vw, 80px); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; color: var(--text); }
+  .headline-lg { font-size: clamp(32px, 4.5vw, 60px); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; color: var(--text); }
+  .headline-md { font-size: clamp(22px, 3vw, 40px); font-weight: 600; line-height: 1.2; color: var(--text); }
+  .sub { font-size: clamp(14px, 1.6vw, 20px); color: var(--muted); margin-top: 16px; line-height: 1.6; max-width: 640px; }
+  .gold { color: var(--gold); } .blue { color: var(--blue); } .muted { color: var(--muted); } .red { color: var(--red); } .green { color: var(--green); }
+  .rule { width: 48px; height: 2px; background: var(--gold); margin: 24px auto; }
+
+  /* ── S1: TITLE ── */
+  #s1 .brg-tag {
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold); border: 1px solid #2a2216; background: #12100a;
+    padding: 5px 14px; border-radius: 3px; margin-bottom: 32px; display: inline-block;
+  }
+  #s1 .module-badge { font-size: 12px; color: var(--muted); margin-top: 22px; letter-spacing: 0.06em; }
+
+  /* ── S2: DEFINITION ── */
+  .def-block {
+    border-left: 4px solid var(--gold); padding: 24px 32px; background: #0d0d0d;
+    max-width: 700px; width: 100%; text-align: left; margin: 20px 0;
+  }
+  .def-block .db-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+  .def-block .db-text { font-size: clamp(17px, 2.2vw, 26px); font-weight: 500; color: var(--text); line-height: 1.45; }
+  .def-block .db-source { margin-top: 12px; font-size: 11px; color: var(--muted); letter-spacing: 0.04em; }
+
+  /* ── S3: SEQUENCE TIMELINE ── */
+  .seq-wrap {
+    max-width: 760px; width: 100%; margin-top: 20px;
+    display: flex; flex-direction: column; gap: 0; align-items: center;
+  }
+  /* correct path */
+  .seq-track {
+    display: flex; align-items: center; gap: 0; width: 100%;
+  }
+  .seq-node {
+    flex: 1; background: #0d0d0d; border: 1px solid #1e1e1e;
+    padding: 14px 10px; text-align: center; position: relative;
+  }
+  .seq-node .sn-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .seq-node .sn-title { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.3; }
+  .seq-node.highlight { border-top: 3px solid var(--gold); background: #12100a; }
+  .seq-node.highlight .sn-title { color: var(--gold); }
+
+  .seq-arrow {
+    width: 30px; flex-shrink: 0;
+    height: 2px; background: #2a2a2a; position: relative; align-self: center;
+  }
+  .seq-arrow::after {
+    content: ''; position: absolute; right: -1px; top: 50%; transform: translateY(-50%);
+    width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 9px solid #3a3a3a;
+  }
+  /* broken path row */
+  .seq-broken-row {
+    display: flex; align-items: flex-start; gap: 12px; margin-top: 18px;
+    width: 100%; padding: 14px 18px;
+    background: #0d0808; border: 1px solid #2a1414; border-left: 3px solid var(--red);
+    text-align: left;
+  }
+  .seq-broken-row .sbr-icon { font-size: 16px; color: var(--red); flex-shrink: 0; }
+  .seq-broken-row .sbr-text { font-size: 12.5px; color: var(--text); line-height: 1.5; }
+  .seq-broken-row .sbr-sub { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+  /* ── S4: SAFETY DEFINITION IMPACT ── */
+  #s4 { background: #070707; }
+  .safety-def {
+    max-width: 700px; text-align: center;
+  }
+  .safety-def .sd-main {
+    font-size: clamp(22px, 3.2vw, 44px); font-weight: 700; line-height: 1.25;
+    color: var(--text); letter-spacing: -0.01em;
+  }
+  .safety-def .sd-main .not { color: var(--red); font-style: italic; }
+  .safety-def .sd-main .yes { color: var(--gold); }
+  .safety-def .sd-source { margin-top: 20px; font-size: 11px; color: var(--muted); letter-spacing: 0.06em; }
+  .safety-def .sd-sub { margin-top: 24px; font-size: clamp(14px, 1.6vw, 18px); color: var(--muted); line-height: 1.6; max-width: 560px; margin-left: auto; margin-right: auto; }
+
+  /* ── S5: WHO SETS CRITERIA ── */
+  .criteria-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    max-width: 660px; width: 100%; margin-top: 18px;
+  }
+  .crit-item {
+    background: #0d0d0d; border: 1px solid #1e1e1e; border-left: 3px solid var(--gold);
+    padding: 16px 18px; text-align: left;
+  }
+  .crit-item .ci-num { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); opacity: 0.7; margin-bottom: 6px; }
+  .crit-item .ci-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.3; margin-bottom: 4px; }
+  .crit-item .ci-sub { font-size: 11px; color: var(--muted); line-height: 1.45; }
+  .criteria-mandate {
+    margin-top: 16px; font-size: 13px; color: var(--text);
+    background: #12100a; border: 1px solid #2a2216;
+    padding: 10px 20px; border-radius: 2px; max-width: 560px;
+  }
+  .criteria-mandate strong { color: var(--gold); }
+
+  /* ── S6: DECISION FORK ── */
+  .fork-wrap {
+    display: flex; flex-direction: column; align-items: center;
+    max-width: 680px; width: 100%; margin-top: 14px; gap: 0;
+  }
+  /* top node */
+  .fork-top {
+    background: #0d0d0d; border: 1px solid #1e1e1e; border-top: 3px solid var(--gold);
+    padding: 14px 28px; font-size: 13px; font-weight: 700; color: var(--gold);
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  /* vertical stem */
+  .fork-stem {
+    width: 2px; height: 28px; background: #2a2a2a; position: relative;
+  }
+  /* question node */
+  .fork-question {
+    background: #0d0d0d; border: 1px solid #333; border-radius: 3px;
+    padding: 12px 24px; font-size: 14px; font-weight: 600; color: var(--text);
+  }
+  /* branch row */
+  .fork-branches {
+    display: flex; gap: 0; width: 100%; position: relative; margin-top: 0;
+  }
+  /* horizontal connector above branches */
+  .fork-hbar {
+    position: absolute; top: 0; left: 25%; right: 25%; height: 2px; background: #2a2a2a;
+  }
+  .fork-branch {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0;
+  }
+  .fork-branch-stem { width: 2px; height: 28px; background: #2a2a2a; }
+  .fork-branch-label {
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700;
+    padding: 4px 10px; border-radius: 2px; margin-bottom: 0;
+  }
+  .fork-branch.ok   .fork-branch-label { color: var(--green); background: #0a160c; border: 1px solid #1a2e1e; }
+  .fork-branch.nok  .fork-branch-label { color: var(--red);   background: #160a0a; border: 1px solid #2e1a1a; }
+  .fork-branch-stem2 { width: 2px; height: 20px; background: #2a2a2a; }
+  .fork-outcome {
+    padding: 14px 18px; font-size: 12.5px; color: var(--text);
+    text-align: center; line-height: 1.45; min-width: 260px; max-width: 300px;
+  }
+  .fork-branch.ok  .fork-outcome { background: #0a120c; border: 1px solid #1a2e1e; border-top: 3px solid var(--green); }
+  .fork-branch.nok .fork-outcome { background: #12080a; border: 1px solid #2e1a1a; border-top: 3px solid var(--red); }
+  .fork-outcome .fo-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .fork-branch.ok  .fo-title { color: var(--green); }
+  .fork-branch.nok .fo-title { color: var(--red); }
+  .fork-outcome .fo-sub { font-size: 11px; color: var(--muted); line-height: 1.45; }
+
+  /* ── S7: RESIDUAL RISK NOTE ── */
+  .residual-frame {
+    max-width: 620px; width: 100%; margin-top: 16px;
+  }
+  .residual-def {
+    background: #0d0d0d; border: 1px solid #1e1e1e; border-left: 4px solid var(--blue);
+    padding: 20px 24px; text-align: left; margin-bottom: 14px;
+  }
+  .residual-def .rd-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue); margin-bottom: 6px; }
+  .residual-def .rd-text { font-size: 15px; color: var(--text); line-height: 1.5; }
+  .residual-facts {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .residual-fact {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: #0d0d0d; border: 1px solid #1e1e1e; padding: 11px 16px; text-align: left;
+  }
+  .residual-fact .rf-mark { font-size: 13px; color: var(--blue); flex-shrink: 0; }
+  .residual-fact .rf-text { font-size: 12.5px; color: var(--text); line-height: 1.4; }
+
+  /* ── S8: RISK MATRIX WITH BOUNDARY ── */
+  .matrix-wrap {
+    margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .matrix-col-headers { display: flex; gap: 3px; margin-left: 76px; margin-bottom: 4px; }
+  .matrix-col-header { width: 76px; font-size: 9.5px; color: var(--muted); text-align: center; line-height: 1.3; }
+  .matrix-outer { display: flex; gap: 6px; align-items: flex-end; }
+  .matrix-y-label {
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    margin-right: 2px; align-self: center;
+  }
+  .matrix-body { display: flex; flex-direction: column; gap: 3px; position: relative; }
+  .matrix-row { display: flex; gap: 3px; align-items: center; }
+  .matrix-row-label { font-size: 9.5px; color: var(--muted); width: 68px; text-align: right; padding-right: 8px; flex-shrink: 0; line-height: 1.3; }
+  .m-cell {
+    width: 76px; height: 48px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; border-radius: 2px;
+  }
+  .m-low      { background: #0d2010; color: #3a9a55; border: 1px solid #1a3a20; }
+  .m-medium   { background: #1a1800; color: #b89820; border: 1px solid #2a2800; }
+  .m-high     { background: #1a0800; color: #c86030; border: 1px solid #2a1400; }
+  .m-critical { background: #200808; color: #e04040; border: 1px solid #3a1010; }
+  .matrix-x-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-align: center; }
+
+  /* acceptability boundary overlay */
+  .matrix-body { overflow: visible; }
+  .accept-boundary {
+    position: absolute;
+    pointer-events: none;
+    z-index: 10;
+  }
+  /* boundary is a stepped line — we use SVG inline */
+  .boundary-svg {
+    position: absolute;
+    top: 0; left: 0;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* region labels */
+  .region-label {
+    position: absolute;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+    pointer-events: none;
+    z-index: 11;
+    padding: 2px 6px;
+    border-radius: 2px;
+  }
+  .region-unacceptable {
+    color: var(--red);
+    top: 6px;
+    right: 6px;
+    background: rgba(20,8,8,0.85);
+    border: 1px solid #3a1414;
+  }
+  .region-acceptable {
+    color: var(--green);
+    bottom: 6px;
+    left: 6px;
+    background: rgba(8,16,10,0.85);
+    border: 1px solid #1a3a20;
+  }
+
+  .matrix-boundary-note {
+    font-size: 11px; color: var(--muted); text-align: center; max-width: 540px; margin-top: 4px; line-height: 1.5;
+  }
+
+  /* ── S9: TWO-SCENARIO CRITERIA ── */
+  .scenario-cols {
+    display: flex; gap: 20px; max-width: 720px; width: 100%; margin-top: 16px; align-items: stretch;
+  }
+  .scenario-col {
+    flex: 1; padding: 20px; text-align: left; display: flex; flex-direction: column; gap: 10px;
+  }
+  .scenario-col.can { background: #0a0d14; border: 1px solid #1a2235; border-top: 3px solid var(--blue); }
+  .scenario-col.cannot { background: #100d08; border: 1px solid #2a2014; border-top: 3px solid var(--amber); }
+  .scenario-col .sc-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 2px; font-weight: 700; }
+  .scenario-col.can    .sc-label { color: var(--blue); }
+  .scenario-col.cannot .sc-label { color: var(--amber); }
+  .scenario-col .sc-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.3; margin-bottom: 6px; }
+  .scenario-col .sc-item {
+    font-size: 12px; color: var(--muted); line-height: 1.5;
+    padding: 8px 0; border-bottom: 1px solid #1a1a1a;
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .scenario-col .sc-item:last-child { border-bottom: none; }
+  .scenario-col.can    .sc-item::before { content: '→'; color: var(--blue); flex-shrink: 0; font-size: 11px; margin-top: 1px; }
+  .scenario-col.cannot .sc-item::before { content: '→'; color: var(--amber); flex-shrink: 0; font-size: 11px; margin-top: 1px; }
+  .scenario-note { margin-top: 14px; font-size: 12px; color: var(--muted); text-align: center; max-width: 560px; }
+
+  /* ── S10: COMMON MISTAKE ── */
+  .mistake-seq {
+    display: flex; gap: 14px; max-width: 760px; width: 100%; margin-top: 16px; align-items: flex-start;
+  }
+  .ms-col { flex: 1; display: flex; flex-direction: column; gap: 0; }
+  .ms-header {
+    font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 8px 14px; font-weight: 700; text-align: center;
+  }
+  .ms-col.wrong .ms-header { background: #1a0808; color: var(--red); }
+  .ms-col.right .ms-header { background: #081a0a; color: var(--green); }
+  .ms-step {
+    padding: 11px 14px; font-size: 12px; color: var(--text);
+    border: 1px solid #1e1e1e; border-top: none; line-height: 1.4;
+    text-align: left; display: flex; gap: 10px; align-items: flex-start;
+  }
+  .ms-step .msn { font-size: 10px; color: #444; flex-shrink: 0; min-width: 16px; margin-top: 2px; }
+  .ms-step.broken { background: #160404; border-left: 3px solid var(--red); color: var(--red); }
+  .ms-step.broken .msn { color: var(--red); }
+  .ms-step.good { background: #040f06; border-left: 3px solid var(--green); }
+  .ms-step.good .msn { color: var(--green); }
+  .ms-divider {
+    width: 32px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: #2a2a2a; background: #0d0d0d;
+    border-top: 1px solid #1e1e1e; border-bottom: 1px solid #1e1e1e;
+    margin-top: 30px;
+  }
+  .mistake-note { margin-top: 14px; font-size: 12px; color: var(--muted); text-align: center; max-width: 560px; }
+
+  /* ── S11: WHAT GOOD LOOKS LIKE ── */
+  .good-chain {
+    display: flex; flex-direction: column; gap: 0; max-width: 600px; width: 100%; margin-top: 16px;
+  }
+  .gc-step {
+    display: flex; align-items: flex-start; gap: 16px;
+    background: #0d0d0d; border: 1px solid #1e1e1e; border-top: none; padding: 14px 18px;
+    text-align: left;
+  }
+  .gc-step:first-child { border-top: 1px solid #1e1e1e; }
+  .gc-step.gc-highlight { background: #080f0a; border-left: 3px solid var(--green); }
+  .gc-step .gs-num { font-size: 11px; color: var(--green); font-weight: 700; flex-shrink: 0; min-width: 22px; font-variant-numeric: tabular-nums; }
+  .gc-step .gs-text { font-size: 13px; color: var(--text); line-height: 1.4; }
+  .gc-step .gs-sub { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+  .gc-connector { width: 2px; height: 10px; background: #2a2a2a; align-self: center; margin-left: calc(18px + 22px / 2 - 1px); }
+  .good-note { margin-top: 16px; font-size: 12px; color: var(--muted); text-align: center; max-width: 520px; }
+
+  /* ── S12: CLOSING ── */
+  #s12 { background: #070707; }
+  .closing-quote { max-width: 720px; text-align: left; }
+  .closing-quote .quote-mark { font-size: 80px; line-height: 0.6; color: var(--gold); opacity: 0.3; margin-bottom: 20px; display: block; }
+  .closing-quote .quote-text { font-size: clamp(17px, 2.2vw, 27px); font-weight: 500; line-height: 1.55; color: var(--text); font-style: italic; }
+  .closing-quote .quote-attr { margin-top: 28px; font-size: 13px; color: var(--gold); letter-spacing: 0.06em; font-style: normal; font-weight: 600; }
+  .closing-quote .quote-attr span { color: var(--muted); font-weight: 400; }
+  .next-module { margin-top: 36px; font-size: 12px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+  .next-module::before { content: ''; display: block; width: 24px; height: 1px; background: var(--gold); }
+  .next-module .nm-highlight { color: var(--gold); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ── SIDEBAR ── -->
+  <nav id="sidebar">
+    <div id="sidebar-header">
+      <div class="series">BRG MedTech Risk 101</div>
+      <div class="module-label">Module 4 of 7</div>
+      <div class="module-title">Risk Evaluation</div>
+    </div>
+    <ul id="slide-nav">
+      <li data-slide="1"  class="active"><button><span class="num">1</span>Title</button></li>
+      <li data-slide="2" ><button><span class="num">2</span>What Risk Evaluation Is</button></li>
+      <li data-slide="3" ><button><span class="num">3</span>The Sequence Matters</button></li>
+      <li data-slide="4" ><button><span class="num">4</span>What "Acceptable Risk" Means</button></li>
+      <li data-slide="5" ><button><span class="num">5</span>Who Sets the Criteria</button></li>
+      <li data-slide="6" ><button><span class="num">6</span>The Evaluation Decision</button></li>
+      <li data-slide="7" ><button><span class="num">7</span>Acceptable Risk Gets Documented</button></li>
+      <li data-slide="8" ><button><span class="num">8</span>The Matrix as Evaluation Tool</button></li>
+      <li data-slide="9" ><button><span class="num">9</span>What Criteria Must Address</button></li>
+      <li data-slide="10"><button><span class="num">10</span>Common Mistake</button></li>
+      <li data-slide="11"><button><span class="num">11</span>What Good Looks Like</button></li>
+      <li data-slide="12"><button><span class="num">12</span>Closing</button></li>
+    </ul>
+    <div id="sidebar-footer">Base Reality Group LLC</div>
+  </nav>
+
+  <!-- ── MAIN ── -->
+  <div id="main">
+    <div id="counter">1 / 12</div>
+
+    <!-- SLIDE 1 -->
+    <div class="slide active" id="s1">
+      <div class="brg-tag">Base Reality Group</div>
+      <div class="headline-xl">Risk Evaluation:<br><span class="gold">Drawing the Line</span></div>
+      <div class="rule"></div>
+      <div class="sub">ISO 14971 · Comparing risk against criteria you set in advance</div>
+      <div class="module-badge">Module 4 of 7 — Risk Evaluation</div>
+    </div>
+
+    <!-- SLIDE 2 -->
+    <div class="slide" id="s2">
+      <div class="eyebrow">ISO 14971 §3.23</div>
+      <div class="def-block">
+        <div class="db-label">Risk Evaluation — Definition</div>
+        <div class="db-text">"Comparing estimated risk against given risk criteria to determine the acceptability of the risk."</div>
+        <div class="db-source">ISO 14971:2019 — §3.23</div>
+      </div>
+      <div class="sub" style="max-width: 580px;">
+        A comparison, not a judgment call. Estimated risk on one side.<br>
+        Pre-defined criteria on the other. The criteria were set before you started.
+      </div>
+    </div>
+
+    <!-- SLIDE 3 -->
+    <div class="slide" id="s3">
+      <div class="eyebrow">Why sequence is everything</div>
+      <div class="headline-md" style="margin-bottom: 18px;">Criteria must exist <span class="gold">before</span> evaluation begins</div>
+      <div class="seq-wrap">
+        <div class="seq-track">
+          <div class="seq-node highlight">
+            <div class="sn-label">Step A</div>
+            <div class="sn-title">Risk Management Plan</div>
+          </div>
+          <div class="seq-arrow"></div>
+          <div class="seq-node highlight">
+            <div class="sn-label">Step B</div>
+            <div class="sn-title">Criteria Set &amp; Approved</div>
+          </div>
+          <div class="seq-arrow"></div>
+          <div class="seq-node">
+            <div class="sn-label">Step C</div>
+            <div class="sn-title">Risk Analysis</div>
+          </div>
+          <div class="seq-arrow"></div>
+          <div class="seq-node">
+            <div class="sn-label">Step D</div>
+            <div class="sn-title">Risk Evaluation</div>
+          </div>
+        </div>
+        <div class="seq-broken-row">
+          <div class="sbr-icon">✕</div>
+          <div>
+            <div class="sbr-text">If criteria are set after evaluation is complete, the entire evaluation is invalid.</div>
+            <div class="sbr-sub">The criteria must pre-date the analysis and evaluation — regulators check the timestamps. A criteria document dated after the FMEA is an audit finding, not an administrative oversight.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4 -->
+    <div class="slide" id="s4">
+      <div class="safety-def">
+        <div class="eyebrow">ISO 14971 §3.26</div>
+        <div class="sd-main">
+          Safety is <span class="not">not</span> the absence of risk.<br>
+          Safety is freedom from <span class="yes">unacceptable</span> risk.
+        </div>
+        <div class="sd-source">ISO 14971:2019 — §3.26 — Definition of "safety"</div>
+        <div class="sd-sub">
+          This reframes the entire goal. You are not trying to build a risk-free device. You are trying to build a device where every risk has been evaluated against defined criteria — and where no unacceptable risk remains without a control.
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5 -->
+    <div class="slide" id="s5">
+      <div class="eyebrow">The criteria policy — who sets it and what it must address</div>
+      <div class="headline-md" style="margin-bottom: 6px;">Top management. <span class="gold">Before analysis begins.</span></div>
+      <div class="criteria-grid">
+        <div class="crit-item">
+          <div class="ci-num">Must account for 01</div>
+          <div class="ci-title">Applicable regulations</div>
+          <div class="ci-sub">FDA, EU MDR, and other jurisdiction-specific requirements for your device classification</div>
+        </div>
+        <div class="crit-item">
+          <div class="ci-num">Must account for 02</div>
+          <div class="ci-title">Relevant standards</div>
+          <div class="ci-sub">ISO 14971, IEC 62304 (if software), and any device-specific performance standards that define safety thresholds</div>
+        </div>
+        <div class="crit-item">
+          <div class="ci-num">Must account for 03</div>
+          <div class="ci-title">State of the art</div>
+          <div class="ci-sub">What risk levels are achieved by comparable devices already on the market — sets the baseline expectation</div>
+        </div>
+        <div class="crit-item">
+          <div class="ci-num">Must account for 04</div>
+          <div class="ci-title">Known stakeholder concerns</div>
+          <div class="ci-sub">Patient concerns, clinician concerns, and the known risk tolerance of the intended use population</div>
+        </div>
+      </div>
+      <div class="criteria-mandate">
+        Management sets the policy. The policy goes in the Risk Management Plan. <strong>It does not change after analysis begins.</strong>
+      </div>
+    </div>
+
+    <!-- SLIDE 6 -->
+    <div class="slide" id="s6">
+      <div class="eyebrow">For each hazardous situation</div>
+      <div class="headline-md" style="margin-bottom: 14px;">The evaluation decision</div>
+      <div class="fork-wrap">
+        <div class="fork-top">Hazardous Situation + Risk Estimate</div>
+        <div class="fork-stem"></div>
+        <div class="fork-question">Does the estimated risk meet the acceptability criteria?</div>
+        <div class="fork-stem"></div>
+        <div class="fork-branches">
+          <div class="fork-hbar"></div>
+          <div class="fork-branch ok">
+            <div class="fork-branch-stem"></div>
+            <div class="fork-branch-label">Yes — Acceptable</div>
+            <div class="fork-branch-stem2"></div>
+            <div class="fork-outcome">
+              <div class="fo-title">Record as residual risk</div>
+              <div class="fo-sub">Document in the Risk Management File. Carry forward to overall residual risk assessment. Do not discard.</div>
+            </div>
+          </div>
+          <div class="fork-branch nok">
+            <div class="fork-branch-stem"></div>
+            <div class="fork-branch-label">No — Not Acceptable</div>
+            <div class="fork-branch-stem2"></div>
+            <div class="fork-outcome">
+              <div class="fo-title">Proceed to Risk Control</div>
+              <div class="fo-sub">Module 5. Apply controls, re-estimate residual risk, re-evaluate. Repeat until acceptable or until benefit-risk justification is required.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7 -->
+    <div class="slide" id="s7">
+      <div class="eyebrow">A point founders miss</div>
+      <div class="headline-md" style="margin-bottom: 18px;">Acceptable risk <span class="gold">still gets documented</span></div>
+      <div class="residual-frame">
+        <div class="residual-def">
+          <div class="rd-label">Residual risk — definition</div>
+          <div class="rd-text">Risk remaining after risk controls have been applied. Includes risks evaluated as acceptable without controls.</div>
+        </div>
+        <div class="residual-facts">
+          <div class="residual-fact">
+            <div class="rf-mark">◆</div>
+            <div class="rf-text">Acceptable risk does not disappear. It becomes residual risk in the file — recorded with the evaluation decision and the criteria it was measured against.</div>
+          </div>
+          <div class="residual-fact">
+            <div class="rf-mark">◆</div>
+            <div class="rf-text">Every acceptable risk is a claim: "this risk, at this level, against these criteria, is acceptable." That claim must be traceable.</div>
+          </div>
+          <div class="residual-fact">
+            <div class="rf-mark">◆</div>
+            <div class="rf-text">The sum of all residual risks — acceptable and post-control — feeds the overall residual risk evaluation in Module 6.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8 -->
+    <div class="slide" id="s8">
+      <div class="eyebrow">The risk matrix — with acceptability boundary</div>
+      <div class="headline-md" style="margin-bottom: 4px;">The line is yours to define. <span class="gold">Define it first.</span></div>
+      <div class="matrix-wrap">
+        <div class="matrix-col-headers">
+          <div class="matrix-col-header">Negligible</div>
+          <div class="matrix-col-header">Minor</div>
+          <div class="matrix-col-header">Serious</div>
+          <div class="matrix-col-header">Critical</div>
+          <div class="matrix-col-header">Catastrophic</div>
+        </div>
+        <div class="matrix-outer">
+          <div class="matrix-y-label">Probability</div>
+          <div class="matrix-body" id="matrix-body">
+            <div class="matrix-row">
+              <div class="matrix-row-label">Frequent</div>
+              <div class="m-cell m-medium">Med</div>
+              <div class="m-cell m-high">High</div>
+              <div class="m-cell m-critical">Critical</div>
+              <div class="m-cell m-critical">Critical</div>
+              <div class="m-cell m-critical">Critical</div>
+            </div>
+            <div class="matrix-row">
+              <div class="matrix-row-label">Probable</div>
+              <div class="m-cell m-low">Low</div>
+              <div class="m-cell m-medium">Med</div>
+              <div class="m-cell m-high">High</div>
+              <div class="m-cell m-critical">Critical</div>
+              <div class="m-cell m-critical">Critical</div>
+            </div>
+            <div class="matrix-row">
+              <div class="matrix-row-label">Occasional</div>
+              <div class="m-cell m-low">Low</div>
+              <div class="m-cell m-medium">Med</div>
+              <div class="m-cell m-high">High</div>
+              <div class="m-cell m-high">High</div>
+              <div class="m-cell m-critical">Critical</div>
+            </div>
+            <div class="matrix-row">
+              <div class="matrix-row-label">Remote</div>
+              <div class="m-cell m-low">Low</div>
+              <div class="m-cell m-low">Low</div>
+              <div class="m-cell m-medium">Med</div>
+              <div class="m-cell m-high">High</div>
+              <div class="m-cell m-high">High</div>
+            </div>
+            <div class="matrix-row">
+              <div class="matrix-row-label">Improbable</div>
+              <div class="m-cell m-low">Low</div>
+              <div class="m-cell m-low">Low</div>
+              <div class="m-cell m-low">Low</div>
+              <div class="m-cell m-medium">Med</div>
+              <div class="m-cell m-high">High</div>
+            </div>
+            <!-- SVG boundary line: stepped, separating acceptable (Low) from unacceptable (Med/High/Critical) -->
+            <!-- Cell grid: 5 cols × 5 rows. Each cell 76w + 3gap. Row 68h label offset. -->
+            <svg class="boundary-svg" id="boundary-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+            <div class="region-label region-unacceptable">Unacceptable → Risk Control Required</div>
+            <div class="region-label region-acceptable">Acceptable → Document as Residual Risk</div>
+          </div>
+        </div>
+        <div class="matrix-x-label">Severity →</div>
+      </div>
+      <div class="matrix-boundary-note">
+        The acceptability boundary is defined in your Risk Management Plan — before any hazard is evaluated.<br>
+        This example boundary treats all Medium, High, and Critical risks as unacceptable.
+      </div>
+    </div>
+
+    <!-- SLIDE 9 -->
+    <div class="slide" id="s9">
+      <div class="eyebrow">Two scenarios — both require criteria</div>
+      <div class="headline-md" style="margin-bottom: 16px;">What the criteria must address</div>
+      <div class="scenario-cols">
+        <div class="scenario-col can">
+          <div class="sc-label">Scenario A</div>
+          <div class="sc-title">When probability <span style="color:var(--blue);">can</span> be estimated</div>
+          <div class="sc-item">Use the risk matrix to determine the risk level</div>
+          <div class="sc-item">Compare the risk level against the acceptability threshold in the plan</div>
+          <div class="sc-item">Record the criteria version and date referenced at time of evaluation</div>
+          <div class="sc-item">Acceptable: document as residual risk. Not acceptable: proceed to control.</div>
+        </div>
+        <div class="scenario-col cannot">
+          <div class="sc-label">Scenario B</div>
+          <div class="sc-title">When probability <span style="color:var(--amber);">cannot</span> be estimated</div>
+          <div class="sc-item">The plan must define how these situations are handled — this must be written before the analysis runs</div>
+          <div class="sc-item">Default position: treat as unacceptable until controls are applied and residual risk is evaluated</div>
+          <div class="sc-item">Document the rationale for why probability could not be estimated</div>
+          <div class="sc-item">Carry forward and apply controls — unknown probability is not a pass</div>
+        </div>
+      </div>
+      <div class="scenario-note">
+        Both scenarios must be addressed in the Risk Management Plan.<br>A plan that only covers quantified risks has an incomplete criteria policy.
+      </div>
+    </div>
+
+    <!-- SLIDE 10 -->
+    <div class="slide" id="s10">
+      <div class="eyebrow">What Dave sees in the field</div>
+      <div class="headline-md" style="margin-bottom: 14px;">Common mistake: criteria set after evaluation</div>
+      <div class="mistake-seq">
+        <div class="ms-col wrong">
+          <div class="ms-header">Broken sequence</div>
+          <div class="ms-step"><span class="msn">1</span>Risk analysis runs — FMEA completed</div>
+          <div class="ms-step"><span class="msn">2</span>Risk levels assigned to all hazardous situations</div>
+          <div class="ms-step broken"><span class="msn">✕</span>Acceptability criteria written now — after seeing the results</div>
+          <div class="ms-step broken"><span class="msn">✕</span>Criteria happen to match the analysis outcomes</div>
+          <div class="ms-step broken"><span class="msn">✕</span>Entire evaluation is invalid — criteria were not independent</div>
+        </div>
+        <div class="ms-divider">vs</div>
+        <div class="ms-col right">
+          <div class="ms-header">Correct sequence</div>
+          <div class="ms-step good"><span class="msn">1</span>Management defines and approves criteria — dated</div>
+          <div class="ms-step good"><span class="msn">2</span>Criteria documented in Risk Management Plan</div>
+          <div class="ms-step"><span class="msn">3</span>Risk analysis runs — FMEA completed</div>
+          <div class="ms-step"><span class="msn">4</span>Each hazardous situation evaluated against the pre-set criteria</div>
+          <div class="ms-step"><span class="msn">5</span>Decisions are independent — and defensible</div>
+        </div>
+      </div>
+      <div class="mistake-note">
+        Auditors look at document dates. A criteria policy document dated after the FMEA is a flag — not an oversight.
+      </div>
+    </div>
+
+    <!-- SLIDE 11 -->
+    <div class="slide" id="s11">
+      <div class="eyebrow">What to aim for</div>
+      <div class="headline-md" style="margin-bottom: 14px;">What good looks like</div>
+      <div class="good-chain">
+        <div class="gc-step gc-highlight">
+          <div class="gs-num">01</div>
+          <div>
+            <div class="gs-text">Criteria documented in the Risk Management Plan — with an approval date that predates the analysis</div>
+            <div class="gs-sub">Management signature on record. Version-controlled.</div>
+          </div>
+        </div>
+        <div class="gc-step">
+          <div class="gs-num">02</div>
+          <div>
+            <div class="gs-text">Each evaluation record explicitly references the criteria version used</div>
+            <div class="gs-sub">Not "per company policy." The specific document, the specific version, the specific threshold.</div>
+          </div>
+        </div>
+        <div class="gc-step">
+          <div class="gs-num">03</div>
+          <div>
+            <div class="gs-text">Every decision — acceptable or not — recorded in the Risk Management File</div>
+            <div class="gs-sub">Acceptable risks documented as residual risk. Not acceptable risks linked directly to risk control records.</div>
+          </div>
+        </div>
+        <div class="gc-step gc-highlight">
+          <div class="gs-num">04</div>
+          <div>
+            <div class="gs-text">An auditor can trace any evaluation decision back to the criteria, forward to the outcome</div>
+            <div class="gs-sub">Complete traceability. No broken links. No undocumented judgments.</div>
+          </div>
+        </div>
+      </div>
+      <div class="good-note">
+        The goal isn't a passing audit. It's a file that tells the story of every decision — clearly, in sequence, with full evidence.
+      </div>
+    </div>
+
+    <!-- SLIDE 12 -->
+    <div class="slide" id="s12">
+      <div class="closing-quote">
+        <span class="quote-mark">"</span>
+        <div class="quote-text">
+          Acceptable does not mean safe. It means you made a documented, defensible decision based on criteria you set before you started.
+        </div>
+        <div class="quote-attr">
+          Base Reality Group <span>— BRG MedTech Risk 101</span>
+        </div>
+        <div class="next-module">
+          <span>Up next: <span class="nm-highlight">Module 5 — Risk Controls</span></span>
+        </div>
+      </div>
+    </div>
+
+    <button id="nav-prev" aria-label="Previous slide">&#8592;</button>
+    <button id="nav-next" aria-label="Next slide">&#8594;</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var TOTAL = 12;
+  var current = 1;
+  var slides   = document.querySelectorAll('.slide');
+  var navItems = document.querySelectorAll('#slide-nav li');
+  var counter  = document.getElementById('counter');
+  var btnPrev  = document.getElementById('nav-prev');
+  var btnNext  = document.getElementById('nav-next');
+
+  function goTo(n) {
+    if (n < 1 || n > TOTAL) return;
+    slides[current - 1].classList.remove('active');
+    navItems[current - 1].classList.remove('active');
+    current = n;
+    slides[current - 1].classList.add('active');
+    navItems[current - 1].classList.add('active');
+    counter.textContent = current + ' / ' + TOTAL;
+    btnPrev.disabled = current === 1;
+    btnNext.disabled = current === TOTAL;
+    navItems[current - 1].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  btnPrev.disabled = true;
+  btnPrev.addEventListener('click', function () { goTo(current - 1); });
+  btnNext.addEventListener('click', function () { goTo(current + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); goTo(current + 1); }
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   { e.preventDefault(); goTo(current - 1); }
+  });
+  navItems.forEach(function (li) {
+    li.querySelector('button').addEventListener('click', function () {
+      goTo(parseInt(li.dataset.slide, 10));
+    });
+  });
+
+  // ── Draw SVG acceptability boundary on the risk matrix (slide 8) ──
+  // Matrix body: 5 rows × 5 cols. Cell: 76px wide, 48px tall, 3px gap.
+  // Row label is 68px wide + 8px padding = handled outside matrix-body.
+  // Boundary separates Low (acceptable) from Med/High/Critical (unacceptable).
+  // Pattern row-by-row (top=Frequent, bottom=Improbable):
+  //   Row 0 (Frequent):    col 0=Med  → boundary enters LEFT of col 0 (all unacceptable)
+  //   Row 1 (Probable):    col 0=Low  → boundary enters between col 0 and col 1
+  //   Row 2 (Occasional):  col 0=Low, col 1=Med → between col 1 and col 2
+  //   Row 3 (Remote):      col 0=Low, col 1=Low, col 2=Med → between col 2 and col 3... wait
+  //   Actually col 2=Med so boundary is between col 1 and col 2
+  //   Row 4 (Improbable):  col 0–2=Low, col 3=Med → boundary between col 2 and col 3
+  //
+  // Boundary is a stepped polyline drawn on the SVG overlay.
+  // Cell w=76, gap=3. Cell x-position: col * (76+3) = col*79
+  // Cell h=48, gap=3. Cell y-position: row * (48+3) = row*51
+  // SVG dimensions match matrix-body: width=5*76+4*3=392, height=5*48+4*3=252
+
+  function drawBoundary() {
+    var svg = document.getElementById('boundary-svg');
+    var mb  = document.getElementById('matrix-body');
+    if (!svg || !mb) return;
+
+    var cw = 76, ch = 48, gap = 3;
+    var cols = 5, rows = 5;
+    var totalW = cols * cw + (cols - 1) * gap;  // 392
+    var totalH = rows * ch + (rows - 1) * gap;  // 252
+
+    svg.setAttribute('width',  totalW);
+    svg.setAttribute('height', totalH);
+    svg.style.width  = totalW + 'px';
+    svg.style.height = totalH + 'px';
+    svg.style.position = 'absolute';
+    svg.style.top  = '0';
+    svg.style.left = '0';
+
+    // For each row, how many cols from the left are "Low" (acceptable)?
+    // Row 0 (Frequent):   0 Low cols → boundary at x=0 (left edge)
+    // Row 1 (Probable):   1 Low col  → boundary at x = 1*(76+3) = 79
+    // Row 2 (Occasional): 1 Low col  → boundary at x = 79
+    // Row 3 (Remote):     2 Low cols → boundary at x = 2*79 = 158
+    // Row 4 (Improbable): 3 Low cols → boundary at x = 3*79 = 237
+    var lowCols = [0, 1, 1, 2, 3];
+
+    // Build stepped polyline points (going top-to-bottom, then close)
+    // The boundary runs along right edges of acceptable cells.
+    // Start at top-left corner of first unacceptable cell in row 0.
+    var pts = [];
+
+    // Top of row 0, at x = lowCols[0] * (cw+gap)
+    pts.push([lowCols[0] * (cw + gap), 0]);
+
+    for (var r = 0; r < rows; r++) {
+      var xBoundary = lowCols[r] * (cw + gap);
+      var yTop = r * (ch + gap);
+      var yBot = yTop + ch + (r < rows - 1 ? gap : 0);
+
+      // Horizontal step if needed (compare to previous row's boundary)
+      if (r > 0) {
+        var prevX = lowCols[r - 1] * (cw + gap);
+        if (xBoundary !== prevX) {
+          // draw horizontal at yTop
+          pts.push([xBoundary, yTop]);
+        }
+      }
+      // Vertical line down this row
+      pts.push([xBoundary, yBot]);
+    }
+
+    // Close to bottom-right corner then top-right (to enclose unacceptable region for clarity)
+    // We just draw an open polyline — no fill, just stroke
+    var pointsStr = pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ');
+
+    var polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    polyline.setAttribute('points', pointsStr);
+    polyline.setAttribute('fill', 'none');
+    polyline.setAttribute('stroke', '#c8a96e');
+    polyline.setAttribute('stroke-width', '2.5');
+    polyline.setAttribute('stroke-dasharray', '6,3');
+    polyline.setAttribute('stroke-linejoin', 'miter');
+    svg.appendChild(polyline);
+
+    // Small arrow at the end (pointing right/down into unacceptable region)
+    // arrow at top-right of unacceptable zone
+    var ax = lowCols[0] * (cw + gap);
+    if (ax < totalW) {
+      var arrowHead = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      arrowHead.setAttribute('points', (ax + 0) + ',0 ' + (ax - 7) + ',10 ' + (ax + 7) + ',10');
+      arrowHead.setAttribute('fill', '#c8a96e');
+      arrowHead.setAttribute('opacity', '0.7');
+      svg.appendChild(arrowHead);
+    }
+  }
+
+  // Draw after a short delay to ensure layout is stable
+  setTimeout(drawBoundary, 100);
+})();
+</script>
+</body>
+</html>

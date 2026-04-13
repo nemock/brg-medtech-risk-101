@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 2: Building Your Risk Management System — BRG MedTech Risk 101</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --text: #f5f5f5;
+    --gold: #c8a96e;
+    --blue: #2a5caa;
+    --muted: #888888;
+    --sidebar-w: 240px;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow: hidden;
+  }
+
+  /* ── LAYOUT ── */
+  #app {
+    display: flex;
+    height: 100vh;
+  }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: #111;
+    border-right: 1px solid #1e1e1e;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    z-index: 10;
+  }
+
+  #sidebar-header {
+    padding: 20px 16px 14px;
+    border-bottom: 1px solid #1e1e1e;
+  }
+
+  #sidebar-header .series {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  #sidebar-header .module-label {
+    font-size: 11px;
+    color: var(--gold);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  #sidebar-header .module-title {
+    font-size: 13px;
+    color: var(--text);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  #slide-nav {
+    list-style: none;
+    padding: 10px 0;
+    flex: 1;
+  }
+
+  #slide-nav li {
+    padding: 0;
+  }
+
+  #slide-nav li button {
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px 16px;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.45;
+    transition: color 0.15s, background 0.15s;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  #slide-nav li button .num {
+    color: #444;
+    flex-shrink: 0;
+    font-size: 10px;
+    margin-top: 1px;
+    min-width: 16px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #slide-nav li button:hover {
+    color: var(--text);
+    background: #181818;
+  }
+
+  #slide-nav li.active button {
+    color: var(--gold);
+    background: #161410;
+  }
+
+  #slide-nav li.active button .num {
+    color: var(--gold);
+  }
+
+  #sidebar-footer {
+    padding: 14px 16px;
+    border-top: 1px solid #1e1e1e;
+    font-size: 10px;
+    color: #333;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── MAIN ── */
+  #main {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ── SLIDE COUNTER ── */
+  #counter {
+    position: absolute;
+    top: 18px;
+    right: 24px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    z-index: 20;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── SLIDES ── */
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 48px 72px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+    text-align: center;
+  }
+
+  .slide.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ── NAV ARROWS ── */
+  #nav-prev, #nav-next {
+    position: absolute;
+    bottom: 28px;
+    background: none;
+    border: 1px solid #222;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 8px 18px;
+    font-size: 18px;
+    border-radius: 4px;
+    transition: color 0.15s, border-color 0.15s;
+    z-index: 20;
+  }
+  #nav-prev { left: 28px; }
+  #nav-next { right: 28px; }
+  #nav-prev:hover, #nav-next:hover {
+    color: var(--text);
+    border-color: #444;
+  }
+  #nav-prev:disabled, #nav-next:disabled {
+    opacity: 0.2;
+    cursor: default;
+  }
+
+  /* ── TYPOGRAPHY UTILITIES ── */
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+
+  .headline-xl {
+    font-size: clamp(42px, 6vw, 80px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .headline-lg {
+    font-size: clamp(32px, 4.5vw, 60px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .headline-md {
+    font-size: clamp(22px, 3vw, 40px);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .sub {
+    font-size: clamp(14px, 1.6vw, 20px);
+    color: var(--muted);
+    margin-top: 16px;
+    line-height: 1.6;
+    max-width: 640px;
+  }
+
+  .gold  { color: var(--gold); }
+  .blue  { color: var(--blue); }
+  .muted { color: var(--muted); }
+  .red   { color: #c06060; }
+
+  .rule {
+    width: 48px;
+    height: 2px;
+    background: var(--gold);
+    margin: 24px auto;
+  }
+
+  /* ── SLIDE 1: TITLE ── */
+  #s1 .brg-tag {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid #2a2216;
+    background: #12100a;
+    padding: 5px 14px;
+    border-radius: 3px;
+    margin-bottom: 32px;
+    display: inline-block;
+  }
+
+  #s1 .module-badge {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 22px;
+    letter-spacing: 0.06em;
+  }
+
+  /* ── SLIDE 3: FOUR PILLARS ── */
+  .pillars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    max-width: 680px;
+    width: 100%;
+    margin-top: 20px;
+  }
+
+  .pillar {
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+    border-top: 3px solid var(--gold);
+    padding: 22px 24px;
+    text-align: left;
+  }
+
+  .pillar .p-num {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.6;
+    margin-bottom: 8px;
+  }
+
+  .pillar .p-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+
+  .pillar .p-desc {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ── SLIDE 4: MANAGEMENT RESPONSIBILITIES ── */
+  .mgmt-frame {
+    max-width: 640px;
+    width: 100%;
+    margin-top: 12px;
+  }
+
+  .mgmt-top-bar {
+    background: #12100a;
+    border: 1px solid var(--gold);
+    border-bottom: none;
+    padding: 16px 24px;
+    text-align: left;
+  }
+
+  .mgmt-top-bar .tb-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+
+  .mgmt-top-bar .tb-text {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .mgmt-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mgmt-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 24px;
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+    border-top: none;
+    text-align: left;
+  }
+
+  .mgmt-row .mr-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    width: 28px;
+    text-align: center;
+  }
+
+  .mgmt-row .mr-text {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .mgmt-row .mr-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .mgmt-note {
+    margin-top: 20px;
+    font-size: 12px;
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  /* ── SLIDE 5: RISK ACCEPTABILITY POLICY ── */
+  .policy-visual {
+    display: flex;
+    gap: 24px;
+    align-items: stretch;
+    max-width: 680px;
+    width: 100%;
+    margin-top: 16px;
+  }
+
+  .policy-col {
+    flex: 1;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+  }
+
+  .policy-col.wrong {
+    background: #0d0808;
+    border: 1px solid #2a1414;
+    border-top: 3px solid #c06060;
+  }
+
+  .policy-col.right {
+    background: #080d0a;
+    border: 1px solid #142a1a;
+    border-top: 3px solid #3a8a50;
+  }
+
+  .policy-col .pc-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .policy-col.wrong .pc-label { color: #c06060; }
+  .policy-col.right .pc-label { color: #3a8a50; }
+
+  .policy-col .pc-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .policy-col .pc-item {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+    padding: 6px 0;
+    border-bottom: 1px solid #1a1a1a;
+  }
+
+  .policy-col .pc-item:last-child {
+    border-bottom: none;
+  }
+
+  /* ── SLIDE 6: VENN DIAGRAM ── */
+  .venn-wrap {
+    position: relative;
+    width: 420px;
+    height: 320px;
+    margin: 16px auto 0;
+  }
+
+  /* Three overlapping circles using border-radius */
+  .venn-circle {
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    opacity: 0.18;
+  }
+
+  .venn-circle.vc-device {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--gold);
+    border: 2px solid var(--gold);
+    opacity: 0.15;
+  }
+
+  .venn-circle.vc-user {
+    bottom: 0;
+    left: 30px;
+    background: var(--blue);
+    border: 2px solid var(--blue);
+    opacity: 0.15;
+  }
+
+  .venn-circle.vc-method {
+    bottom: 0;
+    right: 30px;
+    background: #5a9a70;
+    border: 2px solid #5a9a70;
+    opacity: 0.15;
+  }
+
+  /* Circle outlines (drawn separately so opacity doesn't compound) */
+  .venn-outline {
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    border: 1.5px solid;
+  }
+
+  .venn-outline.vo-device {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    border-color: var(--gold);
+  }
+
+  .venn-outline.vo-user {
+    bottom: 0;
+    left: 30px;
+    border-color: var(--blue);
+  }
+
+  .venn-outline.vo-method {
+    bottom: 0;
+    right: 30px;
+    border-color: #5a9a70;
+  }
+
+  /* Labels */
+  .venn-label {
+    position: absolute;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.3;
+    z-index: 2;
+  }
+
+  .venn-label.vl-device {
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--gold);
+  }
+
+  .venn-label.vl-user {
+    bottom: 16px;
+    left: 44px;
+    color: var(--blue);
+  }
+
+  .venn-label.vl-method {
+    bottom: 16px;
+    right: 30px;
+    color: #5a9a70;
+  }
+
+  .venn-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -12%);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text);
+    text-align: center;
+    z-index: 3;
+    background: rgba(10,10,10,0.7);
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+
+  /* ── SLIDE 7: RM PLAN CONTENTS ── */
+  .plan-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    max-width: 680px;
+    width: 100%;
+    margin-top: 16px;
+  }
+
+  .plan-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+    border-left: 3px solid var(--gold);
+    text-align: left;
+  }
+
+  .plan-item .pi-num {
+    font-size: 11px;
+    color: var(--gold);
+    font-weight: 700;
+    flex-shrink: 0;
+    min-width: 18px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .plan-item .pi-text {
+    font-size: 12.5px;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .plan-item .pi-sub {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 2px;
+    line-height: 1.4;
+  }
+
+  /* ── SLIDE 8: PLAN TIMELINE ── */
+  .plan-timeline {
+    max-width: 720px;
+    width: 100%;
+    margin-top: 28px;
+    position: relative;
+  }
+
+  /* full-width bar behind all phases */
+  .plan-bar {
+    height: 6px;
+    background: linear-gradient(to right, var(--gold), #8a6a3a);
+    border-radius: 3px;
+    margin-bottom: 0;
+    position: relative;
+  }
+
+  .plan-bar::after {
+    content: 'RISK MANAGEMENT PLAN';
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  .plan-phases {
+    display: flex;
+    margin-top: 0;
+    position: relative;
+  }
+
+  .plan-phase {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 14px;
+    position: relative;
+  }
+
+  .plan-phase::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1px;
+    height: 14px;
+    background: #333;
+  }
+
+  .plan-phase .pp-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .plan-phase .pp-label {
+    font-size: 11px;
+    color: var(--text);
+    text-align: center;
+    line-height: 1.4;
+    max-width: 90px;
+  }
+
+  .plan-caption {
+    margin-top: 28px;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+    max-width: 560px;
+  }
+
+  /* ── SLIDE 9: RM FILE ── */
+  .file-def {
+    max-width: 640px;
+    width: 100%;
+    margin-top: 20px;
+  }
+
+  .file-def-box {
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+    border-left: 4px solid var(--gold);
+    padding: 24px 28px;
+    text-align: left;
+    margin-bottom: 16px;
+  }
+
+  .file-def-box .fdb-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .file-def-box .fdb-text {
+    font-size: 18px;
+    color: var(--text);
+    line-height: 1.5;
+    font-weight: 500;
+  }
+
+  .file-meta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .file-tag {
+    font-size: 10px;
+    padding: 5px 12px;
+    border-radius: 2px;
+    letter-spacing: 0.07em;
+    font-weight: 600;
+  }
+
+  .ft-gold {
+    background: #12100a;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+  }
+
+  .ft-blue {
+    background: #090d14;
+    border: 1px solid var(--blue);
+    color: var(--blue);
+  }
+
+  .ft-muted {
+    background: #111;
+    border: 1px solid #333;
+    color: var(--muted);
+  }
+
+  /* ── SLIDE 10: TRACEABILITY CHAIN ── */
+  .trace-chain {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    max-width: 760px;
+    width: 100%;
+    margin-top: 20px;
+    flex-wrap: nowrap;
+  }
+
+  .trace-node {
+    flex: 1;
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+    padding: 16px 8px;
+    text-align: center;
+    position: relative;
+    min-width: 0;
+  }
+
+  .trace-node:first-child {
+    border-left: 3px solid var(--gold);
+  }
+
+  .trace-node .tn-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+  }
+
+  .trace-node .tn-sub {
+    font-size: 9.5px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.3;
+  }
+
+  /* arrow connector */
+  .trace-arrow {
+    width: 28px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .trace-arrow::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 8px;
+    top: 50%;
+    height: 1px;
+    background: #333;
+    transform: translateY(-50%);
+  }
+
+  .trace-arrow::after {
+    content: '';
+    position: absolute;
+    right: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 8px solid #444;
+  }
+
+  .trace-note {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    max-width: 560px;
+  }
+
+  /* ── SLIDE 11: THE FILE IS THE PROOF ── */
+  #s11 {
+    background: #070707;
+  }
+
+  /* ── SLIDE 12: FAILURE MODES ── */
+  .failure-cols {
+    display: flex;
+    gap: 14px;
+    max-width: 760px;
+    width: 100%;
+    margin-top: 16px;
+  }
+
+  .failure-col {
+    flex: 1;
+    background: #0d0808;
+    border: 1px solid #2a1414;
+    border-top: 3px solid #c06060;
+    padding: 20px 18px;
+    text-align: left;
+  }
+
+  .failure-col .fc-num {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #c06060;
+    margin-bottom: 8px;
+  }
+
+  .failure-col .fc-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+
+  .failure-col .fc-desc {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .failure-col .fc-tag {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: #1a0808;
+    border: 1px solid #3a1414;
+    color: #c06060;
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+
+  /* ── SLIDE 13: BEFORE / AFTER ── */
+  .ba-wrap {
+    display: flex;
+    gap: 20px;
+    max-width: 760px;
+    width: 100%;
+    margin-top: 16px;
+    align-items: stretch;
+  }
+
+  .ba-col {
+    flex: 1;
+    padding: 24px 22px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ba-col.before {
+    background: #0d0808;
+    border: 1px solid #2a1414;
+  }
+
+  .ba-col.after {
+    background: #080d0a;
+    border: 1px solid #142a1a;
+  }
+
+  .ba-col .ba-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+
+  .ba-col.before .ba-label { color: #c06060; }
+  .ba-col.after  .ba-label { color: #3a8a50; }
+
+  .ba-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid #1a1a1a;
+  }
+
+  .ba-item:last-child { border-bottom: none; }
+
+  .ba-item .bi-icon {
+    font-size: 13px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .ba-col.before .bi-icon { color: #7a3a3a; }
+  .ba-col.after  .bi-icon { color: #3a7a50; }
+
+  .ba-item .bi-text {
+    font-size: 12.5px;
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  .ba-item .bi-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+
+  /* ── SLIDE 14: CLOSING ── */
+  #s14 {
+    background: #070707;
+  }
+
+  .closing-quote {
+    max-width: 720px;
+    text-align: left;
+  }
+
+  .closing-quote .quote-mark {
+    font-size: 80px;
+    line-height: 0.6;
+    color: var(--gold);
+    opacity: 0.3;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .closing-quote .quote-text {
+    font-size: clamp(18px, 2.4vw, 30px);
+    font-weight: 500;
+    line-height: 1.55;
+    color: var(--text);
+    font-style: italic;
+  }
+
+  .closing-quote .quote-attr {
+    margin-top: 28px;
+    font-size: 13px;
+    color: var(--gold);
+    letter-spacing: 0.06em;
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  .closing-quote .quote-attr span {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .next-module {
+    margin-top: 36px;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .next-module::before {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .next-module .nm-highlight {
+    color: var(--gold);
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ── SIDEBAR ── -->
+  <nav id="sidebar">
+    <div id="sidebar-header">
+      <div class="series">BRG MedTech Risk 101</div>
+      <div class="module-label">Module 2 of 7</div>
+      <div class="module-title">Building Your Risk Management System</div>
+    </div>
+    <ul id="slide-nav">
+      <li data-slide="1" class="active"><button><span class="num">1</span>Title</button></li>
+      <li data-slide="2"><button><span class="num">2</span>System Before Analysis</button></li>
+      <li data-slide="3"><button><span class="num">3</span>The Four Elements</button></li>
+      <li data-slide="4"><button><span class="num">4</span>Management Responsibilities</button></li>
+      <li data-slide="5"><button><span class="num">5</span>Risk Acceptability Policy</button></li>
+      <li data-slide="6"><button><span class="num">6</span>Competence of Personnel</button></li>
+      <li data-slide="7"><button><span class="num">7</span>The Risk Management Plan</button></li>
+      <li data-slide="8"><button><span class="num">8</span>Plan Spans the Lifecycle</button></li>
+      <li data-slide="9"><button><span class="num">9</span>The Risk Management File</button></li>
+      <li data-slide="10"><button><span class="num">10</span>Traceability Chain</button></li>
+      <li data-slide="11"><button><span class="num">11</span>The File Is the Proof</button></li>
+      <li data-slide="12"><button><span class="num">12</span>Common Failure Modes</button></li>
+      <li data-slide="13"><button><span class="num">13</span>What Good Looks Like</button></li>
+      <li data-slide="14"><button><span class="num">14</span>Closing</button></li>
+    </ul>
+    <div id="sidebar-footer">Base Reality Group LLC</div>
+  </nav>
+
+  <!-- ── MAIN STAGE ── -->
+  <div id="main">
+    <div id="counter">1 / 14</div>
+
+    <!-- SLIDE 1 -->
+    <div class="slide active" id="s1">
+      <div class="brg-tag">Base Reality Group</div>
+      <div class="headline-xl">Building Your Risk<br><span class="gold">Management System</span></div>
+      <div class="rule"></div>
+      <div class="sub">ISO 14971 · The infrastructure that holds everything together</div>
+      <div class="module-badge">Module 2 of 7 — Building Your Risk Management System</div>
+    </div>
+
+    <!-- SLIDE 2 -->
+    <div class="slide" id="s2">
+      <div class="headline-lg" style="max-width: 680px; font-size: clamp(28px, 4vw, 56px);">
+        You cannot do risk management<br>
+        <span class="gold">without a system to hold it.</span>
+      </div>
+      <div class="sub" style="margin-top: 36px;">
+        Before analysis. Before hazard identification.<br>
+        Before any work goes in the file — the structure must exist first.
+      </div>
+    </div>
+
+    <!-- SLIDE 3 -->
+    <div class="slide" id="s3">
+      <div class="eyebrow">ISO 14971 requires four foundational elements</div>
+      <div class="headline-md" style="margin-bottom: 8px;">The Four Elements</div>
+      <div class="pillars">
+        <div class="pillar">
+          <div class="p-num">Element 01</div>
+          <div class="p-title">Risk Management Plan</div>
+          <div class="p-desc">Defines scope, responsibilities, acceptability criteria, and methods before work begins.</div>
+        </div>
+        <div class="pillar">
+          <div class="p-num">Element 02</div>
+          <div class="p-title">Risk Management File</div>
+          <div class="p-desc">The traceable record of every risk management decision made across the device lifecycle.</div>
+        </div>
+        <div class="pillar">
+          <div class="p-num">Element 03</div>
+          <div class="p-title">Management Responsibilities</div>
+          <div class="p-desc">Top management commits resources, defines policy, and signs off on acceptability.</div>
+        </div>
+        <div class="pillar">
+          <div class="p-num">Element 04</div>
+          <div class="p-title">Personnel Competence</div>
+          <div class="p-desc">The right people in the room — device knowledge, user knowledge, method knowledge.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4 -->
+    <div class="slide" id="s4">
+      <div class="eyebrow">Element 03</div>
+      <div class="headline-md" style="margin-bottom: 18px;">Management Responsibilities</div>
+      <div class="mgmt-frame">
+        <div class="mgmt-top-bar">
+          <div class="tb-label">Clause 4.1 — ISO 14971</div>
+          <div class="tb-text">This responsibility belongs to <span class="gold">top management.</span><br>It cannot be delegated away.</div>
+        </div>
+        <div class="mgmt-rows">
+          <div class="mgmt-row">
+            <div class="mr-icon" style="color: var(--gold);">◆</div>
+            <div>
+              <div class="mr-text">Provide adequate resources</div>
+              <div class="mr-sub">People, time, budget, tools — not just a mandate</div>
+            </div>
+          </div>
+          <div class="mgmt-row">
+            <div class="mr-icon" style="color: var(--gold);">◆</div>
+            <div>
+              <div class="mr-text">Define and document the risk acceptability policy</div>
+              <div class="mr-sub">The criteria that determine what risks are acceptable before analysis begins</div>
+            </div>
+          </div>
+          <div class="mgmt-row">
+            <div class="mr-icon" style="color: var(--gold);">◆</div>
+            <div>
+              <div class="mr-text">Review and approve the Risk Management Report</div>
+              <div class="mr-sub">Final sign-off before device launch — cannot be skipped</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mgmt-note">
+        In a startup context, "top management" is the CEO or founding team — not the regulatory consultant.
+      </div>
+    </div>
+
+    <!-- SLIDE 5 -->
+    <div class="slide" id="s5">
+      <div class="eyebrow">Element 03 — Risk Acceptability Policy</div>
+      <div class="headline-md" style="margin-bottom: 18px;">Criteria set <span class="gold">before</span> analysis. Not after.</div>
+      <div class="policy-visual">
+        <div class="policy-col wrong">
+          <div class="pc-label">Wrong</div>
+          <div class="pc-title">Decide what's acceptable after you see the results</div>
+          <div class="pc-item">Analyze hazards first</div>
+          <div class="pc-item">See the risk levels</div>
+          <div class="pc-item">Then decide what criteria to apply</div>
+          <div class="pc-item" style="color: #c06060; border-color: #3a1414;">This is backwards. And regulators can tell.</div>
+        </div>
+        <div class="policy-col right">
+          <div class="pc-label">Right</div>
+          <div class="pc-title">Define what's acceptable before any analysis begins</div>
+          <div class="pc-item">Set criteria in the Risk Management Plan</div>
+          <div class="pc-item">Management signs off on the criteria</div>
+          <div class="pc-item">Then run the analysis against those criteria</div>
+          <div class="pc-item" style="color: #3a8a50; border-color: #1a3a2a;">The process is credible because the goalposts can't move.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6 -->
+    <div class="slide" id="s6">
+      <div class="eyebrow">Element 04</div>
+      <div class="headline-md" style="margin-bottom: 8px;">Competence of Personnel</div>
+      <div class="venn-wrap">
+        <!-- filled circles -->
+        <div class="venn-circle vc-device"></div>
+        <div class="venn-circle vc-user"></div>
+        <div class="venn-circle vc-method"></div>
+        <!-- outlines -->
+        <div class="venn-outline vo-device"></div>
+        <div class="venn-outline vo-user"></div>
+        <div class="venn-outline vo-method"></div>
+        <!-- labels -->
+        <div class="venn-label vl-device">Device &amp;<br>Technology</div>
+        <div class="venn-label vl-user">User &amp;<br>Clinical Context</div>
+        <div class="venn-label vl-method">Risk Method<br>Knowledge</div>
+        <!-- center intersection -->
+        <div class="venn-center">Your Team</div>
+      </div>
+      <div class="sub" style="font-size: 13px; margin-top: 4px;">
+        ISO 14971 requires that risk management personnel be competent in all three areas.<br>
+        One person rarely covers all of it — that's why this is a team activity.
+      </div>
+    </div>
+
+    <!-- SLIDE 7 -->
+    <div class="slide" id="s7">
+      <div class="eyebrow">Element 01</div>
+      <div class="headline-md" style="margin-bottom: 14px;">The Risk Management Plan</div>
+      <div class="plan-grid">
+        <div class="plan-item">
+          <div class="pi-num">01</div>
+          <div>
+            <div class="pi-text">Scope of the plan</div>
+            <div class="pi-sub">What device, what lifecycle stage, what's included</div>
+          </div>
+        </div>
+        <div class="plan-item">
+          <div class="pi-num">02</div>
+          <div>
+            <div class="pi-text">Assignment of responsibilities</div>
+            <div class="pi-sub">Who does what — named individuals, not job titles</div>
+          </div>
+        </div>
+        <div class="plan-item">
+          <div class="pi-num">03</div>
+          <div>
+            <div class="pi-text">Review requirements</div>
+            <div class="pi-sub">What triggers a risk management review during development</div>
+          </div>
+        </div>
+        <div class="plan-item">
+          <div class="pi-num">04</div>
+          <div>
+            <div class="pi-text">Risk acceptability criteria</div>
+            <div class="pi-sub">The policy from management — documented here</div>
+          </div>
+        </div>
+        <div class="plan-item">
+          <div class="pi-num">05</div>
+          <div>
+            <div class="pi-text">Overall residual risk method</div>
+            <div class="pi-sub">How you'll assess risk at the device level, not just per-hazard</div>
+          </div>
+        </div>
+        <div class="plan-item">
+          <div class="pi-num">06</div>
+          <div>
+            <div class="pi-text">Verification activities</div>
+            <div class="pi-sub">How you'll confirm risk controls are effective</div>
+          </div>
+        </div>
+        <div class="plan-item" style="grid-column: 1 / -1;">
+          <div class="pi-num">07</div>
+          <div>
+            <div class="pi-text">Post-production information plan</div>
+            <div class="pi-sub">How field data feeds back into the risk file after launch</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8 -->
+    <div class="slide" id="s8">
+      <div class="eyebrow">Element 01 — Lifecycle Coverage</div>
+      <div class="headline-md" style="margin-bottom: 28px;">The plan spans the <span class="gold">full lifecycle</span></div>
+      <div class="plan-timeline">
+        <div class="plan-bar"></div>
+        <div class="plan-phases">
+          <div class="plan-phase">
+            <div class="pp-dot"></div>
+            <div class="pp-label">Concept &amp;<br>Design</div>
+          </div>
+          <div class="plan-phase">
+            <div class="pp-dot"></div>
+            <div class="pp-label">Development &amp;<br>Verification</div>
+          </div>
+          <div class="plan-phase">
+            <div class="pp-dot"></div>
+            <div class="pp-label">Regulatory<br>Submission</div>
+          </div>
+          <div class="plan-phase">
+            <div class="pp-dot"></div>
+            <div class="pp-label">Market<br>Launch</div>
+          </div>
+          <div class="plan-phase">
+            <div class="pp-dot"></div>
+            <div class="pp-label">Post-Market<br>Surveillance</div>
+          </div>
+        </div>
+      </div>
+      <div class="plan-caption">
+        The plan is written at the start but updated as the device evolves.<br>
+        A plan written for V1.0 that was never touched again is a finding waiting to happen.
+      </div>
+    </div>
+
+    <!-- SLIDE 9 -->
+    <div class="slide" id="s9">
+      <div class="eyebrow">Element 02</div>
+      <div class="headline-md" style="margin-bottom: 16px;">The Risk Management File</div>
+      <div class="file-def">
+        <div class="file-def-box">
+          <div class="fdb-label">Definition</div>
+          <div class="fdb-text">"The set of all records and documents produced by your risk management process."</div>
+        </div>
+        <div class="file-meta">
+          <div class="file-tag ft-gold">Not a binder</div>
+          <div class="file-tag ft-blue">A traceable system</div>
+          <div class="file-tag ft-muted">Updated throughout lifecycle</div>
+          <div class="file-tag ft-muted">Produced on demand for regulators</div>
+        </div>
+      </div>
+      <div class="sub" style="max-width: 560px; font-size: 13px;">
+        The file is not one document. It is a structured collection — the plan, the hazard log, the FMEA, the control verification records, and the final report. All of it, traceable.
+      </div>
+    </div>
+
+    <!-- SLIDE 10 -->
+    <div class="slide" id="s10">
+      <div class="eyebrow">The traceability requirement</div>
+      <div class="headline-md" style="margin-bottom: 8px;">Every link must exist</div>
+      <div class="trace-chain">
+        <div class="trace-node">
+          <div class="tn-label">Hazard</div>
+          <div class="tn-sub">Identified source of potential harm</div>
+        </div>
+        <div class="trace-arrow"></div>
+        <div class="trace-node">
+          <div class="tn-label">Risk Analysis</div>
+          <div class="tn-sub">P × S estimated for each hazardous situation</div>
+        </div>
+        <div class="trace-arrow"></div>
+        <div class="trace-node">
+          <div class="tn-label">Risk Evaluation</div>
+          <div class="tn-sub">Compared against acceptability criteria</div>
+        </div>
+        <div class="trace-arrow"></div>
+        <div class="trace-node">
+          <div class="tn-label">Risk Control</div>
+          <div class="tn-sub">Measures applied where risk is unacceptable</div>
+        </div>
+        <div class="trace-arrow"></div>
+        <div class="trace-node">
+          <div class="tn-label">Residual Risk</div>
+          <div class="tn-sub">Risk remaining after controls — verified acceptable</div>
+        </div>
+      </div>
+      <div class="trace-note">
+        Every hazard in the log must trace forward to a risk decision.<br>
+        Every control must trace back to the hazard it addresses and forward to the evidence it works.
+      </div>
+    </div>
+
+    <!-- SLIDE 11 -->
+    <div class="slide" id="s11">
+      <div class="headline-lg" style="font-size: clamp(32px, 5vw, 64px); max-width: 640px;">
+        The file is not the work.<br>
+        <span class="gold">The file is the proof.</span>
+      </div>
+      <div class="sub" style="margin-top: 36px; max-width: 560px;">
+        Engineers often treat documentation as overhead added at the end.<br>
+        Regulators treat the absence of documentation as evidence the work was never done.
+      </div>
+    </div>
+
+    <!-- SLIDE 12 -->
+    <div class="slide" id="s12">
+      <div class="eyebrow">What Dave sees in the field</div>
+      <div class="headline-md" style="margin-bottom: 16px;">Common failure modes</div>
+      <div class="failure-cols">
+        <div class="failure-col">
+          <div class="fc-num">Failure 01</div>
+          <div class="fc-title">No plan before analysis starts</div>
+          <div class="fc-desc">Analysis work begins without defined scope, criteria, or assigned responsibilities. The plan gets written around the analysis results.</div>
+          <div class="fc-tag">FDA 483 waiting to happen</div>
+        </div>
+        <div class="failure-col">
+          <div class="fc-num">Failure 02</div>
+          <div class="fc-title">File assembled after the fact</div>
+          <div class="fc-desc">Documents are written at submission time to describe decisions that were made months earlier. The story is plausible. The dates are not.</div>
+          <div class="fc-tag">Traceability collapses under audit</div>
+        </div>
+        <div class="failure-col">
+          <div class="fc-num">Failure 03</div>
+          <div class="fc-title">One person owns all of it</div>
+          <div class="fc-desc">The regulatory affairs lead writes everything. No device engineer, no clinical input. The competence requirement isn't met — and neither is the analysis quality.</div>
+          <div class="fc-tag">Competence gap on record</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 13 -->
+    <div class="slide" id="s13">
+      <div class="eyebrow">What to aim for</div>
+      <div class="headline-md" style="margin-bottom: 14px;">What good looks like</div>
+      <div class="ba-wrap">
+        <div class="ba-col before">
+          <div class="ba-label">Problem state</div>
+          <div class="ba-item">
+            <div class="bi-icon">✕</div>
+            <div>
+              <div class="bi-text">Scattered documents</div>
+              <div class="bi-sub">No clear plan, no defined scope, files in email threads and personal drives</div>
+            </div>
+          </div>
+          <div class="ba-item">
+            <div class="bi-icon">✕</div>
+            <div>
+              <div class="bi-text">No traceability</div>
+              <div class="bi-sub">Can't connect a hazard to a control to the evidence it works</div>
+            </div>
+          </div>
+          <div class="ba-item">
+            <div class="bi-icon">✕</div>
+            <div>
+              <div class="bi-text">Single owner</div>
+              <div class="bi-sub">One person wrote the whole file — no device engineer, no clinical input</div>
+            </div>
+          </div>
+          <div class="ba-item">
+            <div class="bi-icon">✕</div>
+            <div>
+              <div class="bi-text">Criteria set after analysis</div>
+              <div class="bi-sub">Acceptability thresholds tuned to match results already in hand</div>
+            </div>
+          </div>
+        </div>
+        <div class="ba-col after">
+          <div class="ba-label">Good state</div>
+          <div class="ba-item">
+            <div class="bi-icon">✓</div>
+            <div>
+              <div class="bi-text">Plan written and approved before analysis</div>
+              <div class="bi-sub">Scope, criteria, and responsibilities locked in before any hazard work begins</div>
+            </div>
+          </div>
+          <div class="ba-item">
+            <div class="bi-icon">✓</div>
+            <div>
+              <div class="bi-text">Full traceability chain</div>
+              <div class="bi-sub">Every hazard links forward through evaluation, control, and residual risk</div>
+            </div>
+          </div>
+          <div class="ba-item">
+            <div class="bi-icon">✓</div>
+            <div>
+              <div class="bi-text">Cross-functional team</div>
+              <div class="bi-sub">Engineers, clinicians, and risk method expertise all represented</div>
+            </div>
+          </div>
+          <div class="ba-item">
+            <div class="bi-icon">✓</div>
+            <div>
+              <div class="bi-text">Management sign-off documented</div>
+              <div class="bi-sub">Policy approved, resources committed, final report reviewed at launch</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 14 -->
+    <div class="slide" id="s14">
+      <div class="closing-quote">
+        <span class="quote-mark">"</span>
+        <div class="quote-text">
+          Build the system first. The analysis is only as good as the structure holding it.
+        </div>
+        <div class="quote-attr">
+          Base Reality Group <span>— BRG MedTech Risk 101</span>
+        </div>
+        <div class="next-module">
+          <span>Up next: <span class="nm-highlight">Module 3 — Risk Analysis</span></span>
+        </div>
+      </div>
+    </div>
+
+    <button id="nav-prev" aria-label="Previous slide">&#8592;</button>
+    <button id="nav-next" aria-label="Next slide">&#8594;</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var TOTAL = 14;
+  var current = 1;
+
+  var slides   = document.querySelectorAll('.slide');
+  var navItems = document.querySelectorAll('#slide-nav li');
+  var counter  = document.getElementById('counter');
+  var btnPrev  = document.getElementById('nav-prev');
+  var btnNext  = document.getElementById('nav-next');
+
+  function goTo(n) {
+    if (n < 1 || n > TOTAL) return;
+
+    slides[current - 1].classList.remove('active');
+    navItems[current - 1].classList.remove('active');
+
+    current = n;
+
+    slides[current - 1].classList.add('active');
+    navItems[current - 1].classList.add('active');
+
+    counter.textContent = current + ' / ' + TOTAL;
+    btnPrev.disabled = current === 1;
+    btnNext.disabled = current === TOTAL;
+
+    navItems[current - 1].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  btnPrev.disabled = true;
+
+  btnPrev.addEventListener('click', function () { goTo(current - 1); });
+  btnNext.addEventListener('click', function () { goTo(current + 1); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); goTo(current + 1); }
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   { e.preventDefault(); goTo(current - 1); }
+  });
+
+  navItems.forEach(function (li) {
+    li.querySelector('button').addEventListener('click', function () {
+      goTo(parseInt(li.dataset.slide, 10));
+    });
+  });
+})();
+</script>
+</body>
+</html>

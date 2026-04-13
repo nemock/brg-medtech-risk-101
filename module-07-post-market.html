@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 7: Post-Market Surveillance — BRG MedTech Risk 101</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:      #0a0a0a;
+    --text:    #f5f5f5;
+    --gold:    #c8a96e;
+    --blue:    #2a5caa;
+    --muted:   #888888;
+    --sidebar: #111111;
+    --border:  #222222;
+    --green:   #4a9a6a;
+    --red:     #8a3a3a;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    overflow: hidden;
+  }
+
+  .shell { display: flex; height: 100vh; }
+
+  /* ── Sidebar ── */
+  #sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sidebar-brand {
+    padding: 20px 16px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-brand .series { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .sidebar-brand .module-label { font-size: 13px; color: var(--gold); font-weight: 600; margin-top: 4px; }
+
+  #slide-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 0;
+    list-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  #slide-nav li { border-left: 2px solid transparent; }
+  #slide-nav li.active { border-left: 2px solid var(--gold); }
+  #slide-nav li button {
+    width: 100%; background: none; border: none;
+    color: var(--muted); font-size: 11.5px;
+    text-align: left; padding: 7px 16px;
+    cursor: pointer; line-height: 1.4; transition: color .15s;
+  }
+  #slide-nav li button:hover { color: var(--text); }
+  #slide-nav li.active button { color: var(--gold); font-weight: 600; }
+
+  /* ── Stage ── */
+  .stage { flex: 1; position: relative; overflow: hidden; }
+
+  .top-bar {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 44px; display: flex; align-items: center;
+    justify-content: flex-end; padding: 0 24px; gap: 12px; z-index: 10;
+  }
+  #counter { font-size: 12px; color: var(--muted); letter-spacing: .05em; }
+  .nav-btn {
+    background: none; border: 1px solid var(--border);
+    color: var(--muted); font-size: 16px;
+    width: 30px; height: 30px; border-radius: 4px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: border-color .15s, color .15s;
+  }
+  .nav-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+  .nav-btn:disabled { opacity: .3; cursor: default; }
+
+  /* ── Slides ── */
+  .slide {
+    position: absolute; inset: 44px 0 0 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 40px 64px;
+    opacity: 0; pointer-events: none; transition: opacity .3s ease;
+  }
+  .slide.active { opacity: 1; pointer-events: auto; }
+
+  /* ── Typography ── */
+  .eyebrow {
+    font-size: 11px; letter-spacing: .15em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 16px; text-align: center;
+  }
+  h1.title {
+    font-size: clamp(32px, 5vw, 54px); font-weight: 700;
+    line-height: 1.1; text-align: center; color: var(--text);
+  }
+  h2.slide-title {
+    font-size: clamp(22px, 3vw, 36px); font-weight: 700;
+    line-height: 1.15; text-align: center; color: var(--text);
+    margin-bottom: 32px;
+  }
+  .subtitle { font-size: 15px; color: var(--muted); margin-top: 14px; text-align: center; letter-spacing: .03em; }
+  .impact-text {
+    font-size: clamp(22px, 3.5vw, 42px); font-weight: 700;
+    line-height: 1.25; text-align: center; color: var(--text); max-width: 820px;
+  }
+  .impact-sub {
+    font-size: 16px; color: var(--muted); text-align: center;
+    margin-top: 28px; max-width: 640px; line-height: 1.7;
+  }
+
+  /* ── Callout ── */
+  .callout {
+    background: rgba(200,169,110,.08); border: 1px solid var(--gold);
+    border-radius: 8px; padding: 28px 40px; max-width: 680px; width: 100%; text-align: center;
+  }
+  .callout-text { font-size: clamp(18px, 2.6vw, 28px); font-weight: 700; color: var(--gold); line-height: 1.35; }
+  .callout-sub { font-size: 14px; color: var(--muted); margin-top: 12px; line-height: 1.65; }
+
+  /* ── Three-word visual (Slide 3) ── */
+  .three-word-row {
+    display: flex; gap: 24px; width: 100%; max-width: 860px; margin-top: 8px;
+  }
+  .word-card {
+    flex: 1; border-radius: 8px; padding: 28px 20px 24px;
+    background: #0f0f0f; border: 1px solid var(--border);
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .word-badge {
+    width: 48px; height: 48px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .word-badge.gold { background: rgba(200,169,110,.12); border: 2px solid var(--gold); color: var(--gold); }
+  .word-badge.blue { background: rgba(42,92,170,.12);   border: 2px solid var(--blue); color: #6a9ae8; }
+  .word-badge.green{ background: rgba(74,154,106,.12);  border: 2px solid var(--green); color: var(--green); }
+  .word-card .word-title { font-size: 16px; font-weight: 700; color: var(--text); text-align: center; }
+  .word-card .word-def { font-size: 12.5px; color: var(--muted); text-align: center; line-height: 1.6; }
+
+  /* ── Six-panel grid (Slide 4) ── */
+  .six-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, auto);
+    gap: 14px;
+    width: 100%; max-width: 820px;
+    margin-top: 8px;
+  }
+  .six-panel {
+    background: #0f0f0f; border: 1px solid var(--border);
+    border-radius: 6px; padding: 18px 16px;
+    display: flex; flex-direction: column; gap: 8px;
+    align-items: flex-start;
+  }
+  .six-panel .panel-num {
+    font-size: 10px; font-weight: 700; color: var(--blue);
+    letter-spacing: .12em; text-transform: uppercase;
+  }
+  .six-panel .panel-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .six-panel .panel-note  { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+
+  /* ── Data flow visual (Slide 6) ── */
+  .flow-wrap {
+    display: flex; align-items: center; gap: 0;
+    margin-top: 20px; width: 100%; max-width: 860px;
+  }
+  .flow-sources {
+    display: flex; flex-direction: column; gap: 10px; flex: 1;
+  }
+  .flow-source {
+    background: #0f0f0f; border: 1px solid var(--border);
+    border-radius: 6px; padding: 10px 16px;
+    font-size: 12.5px; color: var(--muted); display: flex;
+    align-items: center; gap: 10px;
+  }
+  .flow-source .src-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    background: var(--blue);
+  }
+  .flow-arrow-zone {
+    width: 100px; position: relative; height: 260px; flex-shrink: 0;
+  }
+  .flow-arrow-zone svg {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    overflow: visible;
+  }
+  .flow-dest {
+    width: 160px; flex-shrink: 0;
+    background: rgba(200,169,110,.06); border: 2px solid var(--gold);
+    border-radius: 8px; padding: 20px 16px; text-align: center;
+  }
+  .flow-dest .dest-label { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); font-weight: 600; margin-bottom: 8px; }
+  .flow-dest .dest-title { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.4; }
+
+  /* ── Three trigger items (Slide 7) ── */
+  .trigger-list { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 680px; margin-top: 12px; }
+  .trigger-item {
+    display: flex; align-items: flex-start; gap: 16px;
+    background: #0f0f0f; border: 1px solid var(--border);
+    border-radius: 8px; padding: 18px 22px;
+  }
+  .trigger-num {
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+    background: rgba(138,58,58,.15); border: 2px solid var(--red);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700; color: #c97a7a;
+  }
+  .trigger-body .trigger-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .trigger-body .trigger-sub   { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+
+  /* ── Two-column action (Slide 9) ── */
+  .action-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 100%; max-width: 840px; margin-top: 8px; }
+  .action-col {
+    border-radius: 8px; padding: 24px 24px 20px;
+  }
+  .action-col.device  { background: rgba(42,92,170,.06); border: 1.5px solid var(--blue); }
+  .action-col.process { background: rgba(200,169,110,.06); border: 1.5px solid var(--gold); }
+  .action-col .col-header {
+    font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    font-weight: 700; margin-bottom: 16px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .action-col.device  .col-header { color: #6a9ae8; }
+  .action-col.process .col-header { color: var(--gold); }
+  .action-item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+  .action-bullet {
+    width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 6px;
+  }
+  .action-col.device  .action-bullet { background: #6a9ae8; }
+  .action-col.process .action-bullet { background: var(--gold); }
+  .action-item-text { font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .action-item-text strong { color: var(--text); }
+
+  /* ── Lifecycle loop (Slide 11) ── */
+  .loop-wrap {
+    position: relative; width: 100%; max-width: 780px;
+    height: 380px; margin-top: 8px;
+  }
+  .loop-wrap svg {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    overflow: visible;
+  }
+
+  /* ── Closing slide (Slide 12) ── */
+  .closing-wrap {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 0; width: 100%; max-width: 760px;
+  }
+  .quote-block { text-align: center; padding-bottom: 36px; border-bottom: 1px solid var(--border); width: 100%; }
+  .quote-text {
+    font-size: clamp(18px, 2.6vw, 30px); font-weight: 700;
+    color: var(--text); line-height: 1.35; margin-bottom: 18px;
+  }
+  .quote-attr { font-size: 13px; color: var(--gold); letter-spacing: .1em; text-transform: uppercase; }
+  .cta-block { padding-top: 36px; text-align: center; width: 100%; }
+  .cta-label { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+  .cta-text { font-size: 15px; color: var(--text); line-height: 1.7; max-width: 600px; margin: 0 auto; }
+  .cta-url {
+    display: inline-block; margin-top: 16px; padding: 12px 28px;
+    border: 1.5px solid var(--gold); border-radius: 6px;
+    font-size: 16px; font-weight: 700; color: var(--gold);
+    letter-spacing: .04em;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ── Sidebar ── -->
+  <nav id="sidebar">
+    <div class="sidebar-brand">
+      <div class="series">BRG MedTech Risk 101</div>
+      <div class="module-label">Module 7 of 7</div>
+    </div>
+    <ul id="slide-nav">
+      <li data-slide="1"><button>1 · Title</button></li>
+      <li data-slide="2"><button>2 · The Closed Loop</button></li>
+      <li data-slide="3"><button>3 · Established. Documented. Maintained.</button></li>
+      <li data-slide="4"><button>4 · Six Information Sources</button></li>
+      <li data-slide="5"><button>5 · The State of the Art Obligation</button></li>
+      <li data-slide="6"><button>6 · Similar Devices on the Market</button></li>
+      <li data-slide="7"><button>7 · The Information Review</button></li>
+      <li data-slide="8"><button>8 · The Fourth Trigger</button></li>
+      <li data-slide="9"><button>9 · What Action Looks Like</button></li>
+      <li data-slide="10"><button>10 · Field Action Is a Real Outcome</button></li>
+      <li data-slide="11"><button>11 · The Complete Picture</button></li>
+      <li data-slide="12"><button>12 · Closing</button></li>
+    </ul>
+  </nav>
+
+  <!-- ── Stage ── -->
+  <div class="stage">
+    <div class="top-bar">
+      <button class="nav-btn" id="nav-prev">&#8592;</button>
+      <span id="counter">1 / 12</span>
+      <button class="nav-btn" id="nav-next">&#8594;</button>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 1 — Title
+    ══════════════════════════════════════════ -->
+    <div class="slide active" id="slide-1">
+      <div class="eyebrow">Module 7 of 7 &nbsp;·&nbsp; Base Reality Group</div>
+      <h1 class="title">Post-Market Surveillance</h1>
+      <div class="subtitle" style="font-size:20px; color:var(--text); margin-top:10px;">
+        Risk Never Stops
+      </div>
+      <div class="subtitle" style="margin-top:28px;">
+        ISO 14971 §10 &nbsp;·&nbsp; BRG MedTech Risk 101
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 2 — The Closed Loop
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-2">
+      <div class="impact-text">
+        Shipping the device is not the end of risk management.
+        <span style="color:var(--gold);">It is where you get the best data.</span>
+      </div>
+      <div class="impact-sub">
+        The lab is controlled. The real world is not. Post-market data
+        tells you things no bench test ever will — and the standard
+        requires you to collect it, review it, and act on it.
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 3 — Established. Documented. Maintained.
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-3">
+      <div class="eyebrow">ISO 14971 §10 — Three Words That Matter</div>
+      <h2 class="slide-title">What Post-Production Activities Require</h2>
+
+      <div class="three-word-row">
+        <div class="word-card">
+          <div class="word-badge gold">&#10003;</div>
+          <div class="word-title">Established</div>
+          <div class="word-def">The system exists before the device ships. Not assembled after a complaint arrives. Built in advance.</div>
+        </div>
+        <div class="word-card">
+          <div class="word-badge blue">&#9776;</div>
+          <div class="word-title">Documented</div>
+          <div class="word-def">It is written down. Who collects what data, how often, and what triggers review. Not in someone's head.</div>
+        </div>
+        <div class="word-card">
+          <div class="word-badge green">&#8635;</div>
+          <div class="word-title">Maintained</div>
+          <div class="word-def">It runs continuously — not on request, not during audits. A live system, not a one-time exercise.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:24px; font-size:12.5px; color:var(--muted); text-align:center; font-style:italic;">
+        All three conditions must be true simultaneously. Two out of three is not compliant.
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 4 — Six Information Sources
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-4">
+      <div class="eyebrow">ISO 14971 §10.2 — All Six Required</div>
+      <h2 class="slide-title">Six Information Sources</h2>
+
+      <div class="six-grid">
+        <div class="six-panel">
+          <div class="panel-num">Source 01</div>
+          <div class="panel-title">Production Monitoring</div>
+          <div class="panel-note">Manufacturing defects, process deviations, incoming material issues</div>
+        </div>
+        <div class="six-panel">
+          <div class="panel-num">Source 02</div>
+          <div class="panel-title">User Feedback</div>
+          <div class="panel-note">Complaints, adverse event reports, MDR submissions, near-misses</div>
+        </div>
+        <div class="six-panel">
+          <div class="panel-num">Source 03</div>
+          <div class="panel-title">Installer & Maintainer Feedback</div>
+          <div class="panel-note">Service records, field observations, installation anomalies</div>
+        </div>
+        <div class="six-panel">
+          <div class="panel-num">Source 04</div>
+          <div class="panel-title">Supply Chain Information</div>
+          <div class="panel-note">Supplier changes, material substitutions, component quality signals</div>
+        </div>
+        <div class="six-panel">
+          <div class="panel-num">Source 05</div>
+          <div class="panel-title">Publicly Available Information</div>
+          <div class="panel-note">Published literature, adverse event databases, recall notices</div>
+        </div>
+        <div class="six-panel">
+          <div class="panel-num">Source 06</div>
+          <div class="panel-title">State of the Art</div>
+          <div class="panel-note">New standards, new comparable devices, emerging clinical evidence</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 5 — State of the Art Obligation
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-5">
+      <div class="eyebrow">The One That Surprises Founders</div>
+      <h2 class="slide-title">The State of the Art Obligation</h2>
+
+      <div class="callout" style="margin-bottom:28px;">
+        <div class="callout-text">
+          If a safer approach becomes standard practice,<br>
+          your residual risks may no longer be defensible.
+        </div>
+        <div class="callout-sub">
+          You must actively monitor changes in the state of the art relevant to your device —
+          new competing technologies, new clinical therapies, new standards.
+          Risk acceptability is not locked in at the time of clearance.
+        </div>
+      </div>
+
+      <div style="display:flex; gap:20px; max-width:720px; width:100%;">
+        <div style="flex:1; background:#0f0f0f; border:1px solid var(--border); border-radius:6px; padding:18px 20px;">
+          <div style="font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:8px;">What this means in practice</div>
+          <div style="font-size:13px; color:var(--text); line-height:1.65;">If a new device achieves dramatically better safety outcomes for your indication, your device's residual risk profile is now being compared against a different baseline.</div>
+        </div>
+        <div style="flex:1; background:#0f0f0f; border:1px solid var(--border); border-radius:6px; padding:18px 20px;">
+          <div style="font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:8px;">Your obligation</div>
+          <div style="font-size:13px; color:var(--text); line-height:1.65;">Monitor published literature, new clearances, and relevant standards. Document what you reviewed and when. If something material changes, evaluate its impact on your risk file.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 6 — Similar Devices on the Market
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-6">
+      <h2 class="slide-title">Similar Devices on the Market</h2>
+
+      <div style="font-size:14px; color:var(--muted); text-align:center; max-width:580px; margin-bottom:20px; line-height:1.7;">
+        You must actively collect and review publicly available information
+        about similar devices. What's failing in the field tells you
+        what may fail in yours.
+      </div>
+
+      <!-- data flow visual -->
+      <div class="flow-wrap">
+        <div class="flow-sources">
+          <div class="flow-source"><div class="src-dot"></div>MAUDE Database (FDA adverse events)</div>
+          <div class="flow-source"><div class="src-dot"></div>Published Recalls &amp; Field Safety Notices</div>
+          <div class="flow-source"><div class="src-dot"></div>MDR / EUDAMED Adverse Event Reports</div>
+          <div class="flow-source"><div class="src-dot"></div>Peer-Reviewed Literature</div>
+          <div class="flow-source"><div class="src-dot"></div>Conference Presentations &amp; Case Reports</div>
+        </div>
+
+        <div class="flow-arrow-zone">
+          <svg viewBox="0 0 100 260" preserveAspectRatio="none">
+            <line x1="0" y1="26"  x2="72" y2="130" stroke="#444" stroke-width="1.5"/>
+            <line x1="0" y1="78"  x2="72" y2="130" stroke="#444" stroke-width="1.5"/>
+            <line x1="0" y1="130" x2="72" y2="130" stroke="#444" stroke-width="1.5"/>
+            <line x1="0" y1="182" x2="72" y2="130" stroke="#444" stroke-width="1.5"/>
+            <line x1="0" y1="234" x2="72" y2="130" stroke="#444" stroke-width="1.5"/>
+            <line x1="72" y1="130" x2="96" y2="130" stroke="#c8a96e" stroke-width="2"/>
+            <polygon points="92,124 100,130 92,136" fill="#c8a96e"/>
+          </svg>
+        </div>
+
+        <div class="flow-dest">
+          <div class="dest-label">Feeds into</div>
+          <div class="dest-title">Your Risk Management File</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 7 — The Information Review
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-7">
+      <div class="eyebrow">ISO 14971 §10.3 — Any One Demands a Response</div>
+      <h2 class="slide-title">Three Triggers That Require Action</h2>
+
+      <div class="trigger-list">
+        <div class="trigger-item">
+          <div class="trigger-num">1</div>
+          <div class="trigger-body">
+            <div class="trigger-title">Previously Unrecognized Hazard Identified</div>
+            <div class="trigger-sub">Post-market data reveals a failure mode or hazard that was not identified during the original risk analysis. The risk file must be updated.</div>
+          </div>
+        </div>
+        <div class="trigger-item">
+          <div class="trigger-num">2</div>
+          <div class="trigger-body">
+            <div class="trigger-title">Estimated Risk No Longer Acceptable</div>
+            <div class="trigger-sub">A risk that was evaluated as acceptable — based on original probability and severity estimates — has been revised by real-world data into an unacceptable range.</div>
+          </div>
+        </div>
+        <div class="trigger-item">
+          <div class="trigger-num">3</div>
+          <div class="trigger-body">
+            <div class="trigger-title">Overall Residual Risk No Longer Acceptable</div>
+            <div class="trigger-sub">The cumulative picture of all residual risks, considered in relation to benefits, no longer meets the overall acceptability criteria defined in the plan.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 8 — The Fourth Trigger
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-8">
+      <div class="eyebrow">The One Founders Consistently Underestimate</div>
+      <h2 class="slide-title">The Fourth Trigger</h2>
+
+      <div class="callout" style="margin-bottom:32px;">
+        <div class="callout-text">State of the art has changed.</div>
+        <div class="callout-sub">
+          If a safer approach becomes standard practice and you have not adopted it,
+          your residual risk picture may no longer be defensible —
+          even if nothing in your own device has changed.
+        </div>
+      </div>
+
+      <div style="max-width:620px; width:100%; background:#0f0f0f; border:1px solid var(--border); border-radius:8px; padding:22px 28px;">
+        <div style="font-size:13px; color:var(--text); line-height:1.7;">
+          Your risk acceptability criteria were set against the state of the art at the time of your original analysis.
+          The standard requires you to <strong style="color:var(--gold);">monitor that baseline</strong> — and to
+          evaluate the impact on your risk file when it changes.
+          <br><br>
+          This is not theoretical. Regulatory bodies reference state of the art explicitly in enforcement actions.
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 9 — What Action Looks Like
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-9">
+      <div class="eyebrow">ISO 14971 §10.4 — Two Categories of Response</div>
+      <h2 class="slide-title">What Action Looks Like</h2>
+
+      <div class="action-cols">
+        <div class="action-col device">
+          <div class="col-header">Actions Concerning the Device</div>
+          <div class="action-item">
+            <div class="action-bullet"></div>
+            <div class="action-item-text"><strong>Reassess risks</strong> in light of new information — update probability estimates, severity classifications, or risk levels</div>
+          </div>
+          <div class="action-item">
+            <div class="action-bullet"></div>
+            <div class="action-item-text"><strong>Evaluate impact on existing controls</strong> — are current control measures still sufficient?</div>
+          </div>
+          <div class="action-item">
+            <div class="action-bullet"></div>
+            <div class="action-item-text"><strong>Consider field action</strong> — correction, recall, or customer notification for devices already on the market</div>
+          </div>
+        </div>
+        <div class="action-col process">
+          <div class="col-header">Actions Concerning the Process</div>
+          <div class="action-item">
+            <div class="action-bullet"></div>
+            <div class="action-item-text"><strong>Evaluate impact on risk management activities</strong> — does new information require additional analysis or re-evaluation?</div>
+          </div>
+          <div class="action-item">
+            <div class="action-bullet"></div>
+            <div class="action-item-text"><strong>Feed results to top management review</strong> — the risk management system is a management responsibility, and post-market signals belong in that review</div>
+          </div>
+          <div class="action-item">
+            <div class="action-bullet"></div>
+            <div class="action-item-text"><strong>Update the Risk Management File</strong> — every decision made in response to post-market data is documented</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 10 — Field Action Is a Real Outcome
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-10">
+      <div class="impact-text">
+        A recall is not a failure of the system.
+        <span style="color:var(--gold);">It is the system working.</span>
+      </div>
+      <div class="impact-sub">
+        If post-market data reveals a residual risk that is no longer acceptable,
+        the manufacturer must consider action on devices already in the field —
+        correction, recall, or customer notification.
+        <br><br>
+        The standard anticipates this. The regulatory framework expects it.
+        A manufacturer who identifies a problem and acts on it
+        is doing exactly what the system requires.
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 11 — The Complete Picture
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-11">
+      <div class="eyebrow">The Closed-Loop Risk Management System</div>
+      <h2 class="slide-title" style="margin-bottom:16px;">The Complete Picture</h2>
+
+      <!-- Lifecycle loop drawn via SVG in JS -->
+      <div class="loop-wrap" id="loop-container">
+        <svg id="loop-svg" viewBox="0 0 780 360" preserveAspectRatio="xMidYMid meet">
+          <!-- drawn by JS below -->
+        </svg>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 12 — Closing
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-12">
+      <div class="closing-wrap">
+        <div class="quote-block">
+          <div class="quote-text">
+            "The companies that make it aren't always the ones
+            with the best technology. They're the ones with the
+            most defensible product programs."
+          </div>
+          <div class="quote-attr">— Dave Saunders &nbsp;·&nbsp; Base Reality Group</div>
+        </div>
+        <div class="cta-block">
+          <div class="cta-label">Work with Base Reality Group</div>
+          <div class="cta-text">
+            If you are building a surgical robotics or advanced interventional device
+            and you want someone who has done this in your corner —
+          </div>
+          <div class="cta-url">baserealitygroup.com</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /stage -->
+</div><!-- /shell -->
+
+<script>
+/* ── Navigation ── */
+(function () {
+  var TOTAL    = 12;
+  var current  = 1;
+  var slides   = document.querySelectorAll('.slide');
+  var navItems = document.querySelectorAll('#slide-nav li');
+  var counter  = document.getElementById('counter');
+  var btnPrev  = document.getElementById('nav-prev');
+  var btnNext  = document.getElementById('nav-next');
+
+  function goTo(n) {
+    if (n < 1 || n > TOTAL) return;
+    slides[current - 1].classList.remove('active');
+    navItems[current - 1].classList.remove('active');
+    current = n;
+    slides[current - 1].classList.add('active');
+    navItems[current - 1].classList.add('active');
+    counter.textContent = current + ' / ' + TOTAL;
+    btnPrev.disabled = current === 1;
+    btnNext.disabled = current === TOTAL;
+    navItems[current - 1].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  btnPrev.disabled = true;
+  btnPrev.addEventListener('click', function () { goTo(current - 1); });
+  btnNext.addEventListener('click', function () { goTo(current + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); goTo(current + 1); }
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   { e.preventDefault(); goTo(current - 1); }
+  });
+  navItems.forEach(function (li) {
+    li.querySelector('button').addEventListener('click', function () {
+      goTo(parseInt(li.dataset.slide, 10));
+    });
+  });
+})();
+
+/* ── Lifecycle loop SVG (Slide 11) ── */
+(function () {
+  var svg = document.getElementById('loop-svg');
+  var ns  = 'http://www.w3.org/2000/svg';
+
+  // 8 nodes arranged in an ellipse
+  // viewBox 780×360, center (390, 180)
+  var cx = 390, cy = 180, rx = 310, ry = 150;
+  var nodes = [
+    { label: 'Plan',              sub: 'Module 2', angle: 270 },
+    { label: 'Analyze',           sub: 'Module 3', angle: 315 },
+    { label: 'Evaluate',          sub: 'Module 4', angle: 0   },
+    { label: 'Control',           sub: 'Module 5', angle: 45  },
+    { label: 'Overall Risk',      sub: 'Module 6', angle: 90  },
+    { label: 'Review & Ship',     sub: 'Modules 6–7', angle: 135 },
+    { label: 'Post-Market',       sub: 'Module 7', angle: 180, gold: true },
+    { label: 'Update File',       sub: 'Loop Back', angle: 225 }
+  ];
+
+  // convert angle (degrees, 0=right) to x,y on ellipse
+  function pt(deg) {
+    var r = deg * Math.PI / 180;
+    return {
+      x: cx + rx * Math.cos(r),
+      y: cy + ry * Math.sin(r)
+    };
+  }
+
+  // Draw ellipse arc (dashed background)
+  var ellipse = document.createElementNS(ns, 'ellipse');
+  ellipse.setAttribute('cx', cx);
+  ellipse.setAttribute('cy', cy);
+  ellipse.setAttribute('rx', rx);
+  ellipse.setAttribute('ry', ry);
+  ellipse.setAttribute('fill', 'none');
+  ellipse.setAttribute('stroke', '#2a2a2a');
+  ellipse.setAttribute('stroke-width', '2');
+  ellipse.setAttribute('stroke-dasharray', '6 4');
+  svg.appendChild(ellipse);
+
+  // Draw gold arc for post-market segment (180° → 270°)
+  // SVG arc: from pt(180) to pt(270) going clockwise (sweep=1)
+  var p1 = pt(180), p2 = pt(270);
+  var goldArc = document.createElementNS(ns, 'path');
+  var d = 'M ' + p1.x.toFixed(1) + ' ' + p1.y.toFixed(1) +
+          ' A ' + rx + ' ' + ry + ' 0 0 1 ' +
+          p2.x.toFixed(1) + ' ' + p2.y.toFixed(1);
+  goldArc.setAttribute('d', d);
+  goldArc.setAttribute('fill', 'none');
+  goldArc.setAttribute('stroke', '#c8a96e');
+  goldArc.setAttribute('stroke-width', '2.5');
+  goldArc.setAttribute('stroke-dasharray', 'none');
+  svg.appendChild(goldArc);
+
+  // Draw each node
+  nodes.forEach(function (node) {
+    var p     = pt(node.angle);
+    var r     = node.gold ? 40 : 36;
+    var color = node.gold ? '#c8a96e' : '#2a5caa';
+    var bg    = node.gold ? 'rgba(200,169,110,.1)' : 'rgba(42,92,170,.08)';
+
+    // circle
+    var circle = document.createElementNS(ns, 'circle');
+    circle.setAttribute('cx', p.x);
+    circle.setAttribute('cy', p.y);
+    circle.setAttribute('r', r);
+    circle.setAttribute('fill', bg);
+    circle.setAttribute('stroke', color);
+    circle.setAttribute('stroke-width', node.gold ? '2.5' : '1.5');
+    svg.appendChild(circle);
+
+    // main label
+    var text = document.createElementNS(ns, 'text');
+    text.setAttribute('x', p.x);
+    text.setAttribute('y', p.y - 5);
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('dominant-baseline', 'middle');
+    text.setAttribute('font-family', 'system-ui, sans-serif');
+    text.setAttribute('font-size', node.gold ? '12' : '11');
+    text.setAttribute('font-weight', '700');
+    text.setAttribute('fill', node.gold ? '#c8a96e' : '#f5f5f5');
+    text.textContent = node.label;
+    svg.appendChild(text);
+
+    // sub label
+    var sub = document.createElementNS(ns, 'text');
+    sub.setAttribute('x', p.x);
+    sub.setAttribute('y', p.y + 12);
+    sub.setAttribute('text-anchor', 'middle');
+    sub.setAttribute('dominant-baseline', 'middle');
+    sub.setAttribute('font-family', 'system-ui, sans-serif');
+    sub.setAttribute('font-size', '9');
+    sub.setAttribute('fill', node.gold ? 'rgba(200,169,110,.7)' : '#666');
+    sub.textContent = node.sub;
+    svg.appendChild(sub);
+  });
+
+  // Directional arrowhead on the gold arc (at ~240°)
+  var pa = pt(240), pb = pt(241);
+  var dx = pb.x - pa.x, dy = pb.y - pa.y;
+  var len = Math.sqrt(dx*dx + dy*dy);
+  var ux = dx/len, uy = dy/len;
+  var perp = { x: -uy, y: ux };
+  var tip = { x: pa.x + ux*10, y: pa.y + uy*10 };
+  var b1  = { x: pa.x - ux*4 + perp.x*5, y: pa.y - uy*4 + perp.y*5 };
+  var b2  = { x: pa.x - ux*4 - perp.x*5, y: pa.y - uy*4 - perp.y*5 };
+  var arrow = document.createElementNS(ns, 'polygon');
+  arrow.setAttribute('points',
+    tip.x.toFixed(1)+','+tip.y.toFixed(1)+' '+
+    b1.x.toFixed(1)+','+b1.y.toFixed(1)+' '+
+    b2.x.toFixed(1)+','+b2.y.toFixed(1)
+  );
+  arrow.setAttribute('fill', '#c8a96e');
+  svg.appendChild(arrow);
+
+  // Center label
+  var cl1 = document.createElementNS(ns, 'text');
+  cl1.setAttribute('x', cx); cl1.setAttribute('y', cy - 10);
+  cl1.setAttribute('text-anchor', 'middle');
+  cl1.setAttribute('font-family', 'system-ui, sans-serif');
+  cl1.setAttribute('font-size', '13'); cl1.setAttribute('font-weight', '700');
+  cl1.setAttribute('fill', '#f5f5f5');
+  cl1.textContent = 'Risk Management';
+  svg.appendChild(cl1);
+
+  var cl2 = document.createElementNS(ns, 'text');
+  cl2.setAttribute('x', cx); cl2.setAttribute('y', cy + 8);
+  cl2.setAttribute('text-anchor', 'middle');
+  cl2.setAttribute('font-family', 'system-ui, sans-serif');
+  cl2.setAttribute('font-size', '13'); cl2.setAttribute('font-weight', '700');
+  cl2.setAttribute('fill', '#f5f5f5');
+  cl2.textContent = 'Closed Loop';
+  svg.appendChild(cl2);
+
+  var cl3 = document.createElementNS(ns, 'text');
+  cl3.setAttribute('x', cx); cl3.setAttribute('y', cy + 26);
+  cl3.setAttribute('text-anchor', 'middle');
+  cl3.setAttribute('font-family', 'system-ui, sans-serif');
+  cl3.setAttribute('font-size', '10');
+  cl3.setAttribute('fill', '#555');
+  cl3.textContent = 'ISO 14971:2019';
+  svg.appendChild(cl3);
+})();
+</script>
+</body>
+</html>

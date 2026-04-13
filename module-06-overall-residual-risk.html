@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 6: Overall Residual Risk — BRG MedTech Risk 101</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:      #0a0a0a;
+    --text:    #f5f5f5;
+    --gold:    #c8a96e;
+    --blue:    #2a5caa;
+    --muted:   #888888;
+    --sidebar: #111111;
+    --border:  #222222;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    overflow: hidden;
+  }
+
+  /* ── Layout ── */
+  .shell {
+    display: flex;
+    height: 100vh;
+  }
+
+  /* ── Sidebar ── */
+  #sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sidebar-brand {
+    padding: 20px 16px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-brand .series {
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sidebar-brand .module-label {
+    font-size: 13px;
+    color: var(--gold);
+    font-weight: 600;
+    margin-top: 4px;
+  }
+
+  #slide-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 0;
+    list-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  #slide-nav li button {
+    width: 100%;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 11.5px;
+    text-align: left;
+    padding: 7px 16px;
+    cursor: pointer;
+    line-height: 1.4;
+    transition: color .15s;
+  }
+  #slide-nav li button:hover { color: var(--text); }
+  #slide-nav li.active button {
+    color: var(--gold);
+    font-weight: 600;
+  }
+  #slide-nav li.active {
+    border-left: 2px solid var(--gold);
+    padding-left: 0;
+  }
+  #slide-nav li {
+    border-left: 2px solid transparent;
+  }
+
+  /* ── Main stage ── */
+  .stage {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ── Counter + nav ── */
+  .top-bar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 24px;
+    gap: 12px;
+    z-index: 10;
+  }
+  #counter {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: .05em;
+  }
+  .nav-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 16px;
+    width: 30px; height: 30px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color .15s, color .15s;
+  }
+  .nav-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+  .nav-btn:disabled { opacity: .3; cursor: default; }
+
+  /* ── Slides ── */
+  .slide {
+    position: absolute;
+    inset: 44px 0 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 72px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s ease;
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* ── Typography ── */
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  h1.title {
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
+    color: var(--text);
+  }
+  h2.slide-title {
+    font-size: clamp(22px, 3.2vw, 38px);
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    color: var(--text);
+    margin-bottom: 36px;
+  }
+  h2.slide-title.left { text-align: left; }
+  .subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 14px;
+    text-align: center;
+    letter-spacing: .03em;
+  }
+
+  /* ── Impact text ── */
+  .impact-text {
+    font-size: clamp(24px, 3.8vw, 44px);
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    color: var(--text);
+    max-width: 820px;
+  }
+  .impact-sub {
+    font-size: 16px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 28px;
+    max-width: 660px;
+    line-height: 1.7;
+  }
+
+  /* ── Definition box ── */
+  .def-box {
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    padding: 28px 36px;
+    max-width: 700px;
+    width: 100%;
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .def-box .def-text {
+    font-size: 18px;
+    line-height: 1.65;
+    color: var(--text);
+    font-style: italic;
+  }
+  .def-box .def-source {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 12px;
+    letter-spacing: .06em;
+  }
+
+  /* ── Callout ── */
+  .callout {
+    background: rgba(200,169,110,.08);
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    padding: 28px 40px;
+    max-width: 680px;
+    width: 100%;
+    text-align: center;
+  }
+  .callout .callout-text {
+    font-size: clamp(20px, 2.8vw, 30px);
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1.3;
+  }
+  .callout .callout-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 12px;
+    line-height: 1.65;
+  }
+
+  /* ── Two-column ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    width: 100%;
+    max-width: 900px;
+  }
+  .col-card {
+    background: #111;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px 28px;
+  }
+  .col-card.green  { border-color: #4a9a6a; }
+  .col-card.red    { border-color: #8a3a3a; }
+  .col-card.gold   { border-color: var(--gold); }
+  .col-card .col-label {
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  .col-card.green .col-label { color: #4a9a6a; }
+  .col-card.red   .col-label { color: #8a3a3a; }
+  .col-card.gold  .col-label { color: var(--gold); }
+  .col-card .col-body {
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  .col-card .col-body strong { color: var(--text); }
+
+  /* ── ── ── SLIDE-SPECIFIC VISUALS ── ── ── */
+
+  /* Slide 3 — combining risks visual */
+  .combine-visual {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-top: 36px;
+  }
+  .risk-dots {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-end;
+  }
+  .risk-dot {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 2px solid var(--muted);
+    background: rgba(136,136,136,.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: .05em;
+    position: relative;
+  }
+  .risk-dot.gold-dot {
+    border-color: var(--gold);
+    background: rgba(200,169,110,.1);
+    color: var(--gold);
+  }
+  /* convergence lines drawn with pseudo or SVG overlay */
+  .combine-arrow-zone {
+    width: 90px;
+    position: relative;
+    height: 160px;
+    flex-shrink: 0;
+  }
+  .combine-arrow-zone svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    overflow: visible;
+  }
+  .eval-node {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    border: 2.5px solid var(--gold);
+    background: rgba(200,169,110,.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .eval-node .eval-label {
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-align: center;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+
+  /* Slide 4 — balance scale */
+  .scale-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 24px;
+    gap: 0;
+  }
+  .scale-beam-wrap {
+    position: relative;
+    width: 520px;
+    height: 140px;
+    flex-shrink: 0;
+  }
+  /* beam pivots at center-top, right side tips down */
+  .scale-beam {
+    position: absolute;
+    left: 50%;
+    top: 40px;
+    transform-origin: 0 0;
+    transform: translateX(-50%) rotate(12deg);
+    width: 440px;
+    height: 4px;
+    background: var(--muted);
+    border-radius: 2px;
+  }
+  .scale-pivot {
+    position: absolute;
+    left: 50%;
+    top: 20px;
+    transform: translateX(-50%);
+    width: 14px; height: 28px;
+    background: var(--muted);
+    border-radius: 2px;
+  }
+  .scale-pivot::before {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: -12px;
+    width: 38px; height: 10px;
+    background: var(--muted);
+    border-radius: 2px;
+  }
+  /* left pan — higher (individual acceptable) */
+  .scale-pan-left {
+    position: absolute;
+    left: 28px;
+    top: 8px; /* high side */
+    width: 130px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .scale-pan-left .pan-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: .08em;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .scale-weights {
+    display: flex;
+    gap: 6px;
+  }
+  .weight-item {
+    width: 32px; height: 32px;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .04em;
+  }
+  .weight-item.ok {
+    background: rgba(74,154,106,.15);
+    border: 1.5px solid #4a9a6a;
+    color: #4a9a6a;
+  }
+  .pan-tray {
+    width: 120px; height: 8px;
+    background: var(--muted);
+    border-radius: 4px;
+  }
+  /* right pan — lower (combined tips scale) */
+  .scale-pan-right {
+    position: absolute;
+    right: 28px;
+    top: 64px; /* low side */
+    width: 130px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .scale-pan-right .pan-label {
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: .08em;
+    text-align: center;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .weight-item.combined {
+    background: rgba(200,169,110,.15);
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    width: 68px;
+    height: 40px;
+    font-size: 10px;
+  }
+  .scale-caption {
+    display: flex;
+    gap: 60px;
+    margin-top: 8px;
+    justify-content: center;
+  }
+  .scale-caption-item {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    max-width: 150px;
+    line-height: 1.5;
+  }
+  .scale-caption-item strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+  /* Slide 5 — sequence */
+  .seq-row {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-top: 36px;
+  }
+  .seq-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .seq-box {
+    padding: 14px 20px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border);
+    text-align: center;
+    min-width: 130px;
+  }
+  .seq-box.gold-box  { border-color: var(--gold); background: rgba(200,169,110,.06); }
+  .seq-box.blue-box  { border-color: var(--blue);  background: rgba(42,92,170,.08); }
+  .seq-box.grey-box  { border-color: var(--muted); }
+  .seq-box .seq-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .seq-box.gold-box .seq-title { color: var(--gold); }
+  .seq-box.blue-box .seq-title { color: #6a9ae8; }
+  .seq-box.grey-box .seq-title { color: var(--muted); }
+  .seq-box .seq-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+  .seq-arrow {
+    width: 44px; height: 2px;
+    background: var(--muted);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .seq-arrow::after {
+    content: '';
+    position: absolute;
+    right: -1px; top: -4px;
+    border-left: 8px solid var(--muted);
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+  }
+  .seq-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .gold-num { background: var(--gold); color: var(--bg); }
+  .blue-num { background: var(--blue); color: #fff; }
+  .grey-num { background: var(--muted); color: var(--bg); }
+
+  /* Slide 6 — input list */
+  .input-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 640px;
+  }
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #111;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 20px;
+  }
+  .input-icon {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(42,92,170,.15);
+    border: 1.5px solid var(--blue);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 15px;
+    color: #6a9ae8;
+  }
+  .input-text {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .input-text .input-label { font-weight: 600; display: block; }
+  .input-text .input-note  { font-size: 12px; color: var(--muted); }
+
+  /* Slide 7 — decision fork */
+  .fork-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    margin-top: 20px;
+    width: 100%;
+    max-width: 780px;
+  }
+  .fork-top {
+    background: rgba(42,92,170,.1);
+    border: 1.5px solid var(--blue);
+    border-radius: 8px;
+    padding: 16px 32px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #6a9ae8;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .fork-stem {
+    width: 2px;
+    height: 28px;
+    background: var(--muted);
+  }
+  .fork-bar-row {
+    display: flex;
+    align-items: flex-start;
+    width: 100%;
+    gap: 0;
+  }
+  .fork-branch {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .fork-branch-line-v {
+    width: 2px;
+    height: 28px;
+    background: var(--muted);
+  }
+  .fork-branch-label {
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin-bottom: 10px;
+  }
+  .fork-branch.left .fork-branch-label  { background: rgba(74,154,106,.15); color: #4a9a6a; }
+  .fork-branch.right .fork-branch-label { background: rgba(138,58,58,.15);  color: #c97a7a; }
+  .fork-h-bar {
+    width: 100%;
+    height: 2px;
+    background: var(--muted);
+  }
+  .fork-outcome {
+    border-radius: 8px;
+    padding: 18px 20px;
+    width: 100%;
+    max-width: 320px;
+  }
+  .fork-outcome.green {
+    background: rgba(74,154,106,.08);
+    border: 1px solid #4a9a6a;
+  }
+  .fork-outcome.red {
+    background: rgba(138,58,58,.08);
+    border: 1px solid #8a3a3a;
+  }
+  .fork-outcome .fork-outcome-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: .03em;
+  }
+  .fork-outcome.green .fork-outcome-title { color: #4a9a6a; }
+  .fork-outcome.red   .fork-outcome-title { color: #c97a7a; }
+  .fork-outcome .fork-outcome-body {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* Slide 9 — checklist gates */
+  .gate-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 680px;
+    margin-top: 16px;
+  }
+  .gate-item {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: #111;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+  }
+  .gate-check {
+    width: 48px; height: 48px;
+    border-radius: 8px;
+    border: 2.5px solid var(--gold);
+    background: rgba(200,169,110,.06);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 24px;
+    color: var(--gold);
+    font-weight: 700;
+  }
+  .gate-text .gate-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .gate-text .gate-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* Slide 10 — report framing */
+  .report-frame {
+    background: #0f0f0f;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 32px 40px;
+    max-width: 680px;
+    width: 100%;
+    text-align: center;
+    margin-top: 20px;
+  }
+  .report-frame .report-label {
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+  .report-frame .report-text {
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+  .report-frame .report-facts {
+    display: flex;
+    gap: 28px;
+    justify-content: center;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+  .report-fact {
+    text-align: center;
+  }
+  .report-fact .fact-val {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold);
+    display: block;
+  }
+  .report-fact .fact-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+    letter-spacing: .06em;
+  }
+  .report-divider {
+    width: 1px;
+    background: var(--border);
+    align-self: stretch;
+  }
+
+  /* Slide 12 — closing */
+  .quote-block {
+    max-width: 720px;
+    text-align: center;
+  }
+  .quote-text {
+    font-size: clamp(22px, 3.2vw, 36px);
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+    margin-bottom: 24px;
+  }
+  .quote-attr {
+    font-size: 13px;
+    color: var(--gold);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .next-module {
+    margin-top: 48px;
+    border-top: 1px solid var(--border);
+    padding-top: 28px;
+    max-width: 520px;
+    text-align: center;
+  }
+  .next-module .next-label {
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .next-module .next-text {
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.65;
+  }
+  .next-module .next-text strong { color: var(--gold); }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ── Sidebar ── -->
+  <nav id="sidebar">
+    <div class="sidebar-brand">
+      <div class="series">BRG MedTech Risk 101</div>
+      <div class="module-label">Module 6 of 7</div>
+    </div>
+    <ul id="slide-nav">
+      <li data-slide="1"><button>1 · Title</button></li>
+      <li data-slide="2"><button>2 · Shift in Perspective</button></li>
+      <li data-slide="3"><button>3 · What Overall Residual Risk Is</button></li>
+      <li data-slide="4"><button>4 · Why This Step Exists</button></li>
+      <li data-slide="5"><button>5 · Method Defined in Advance</button></li>
+      <li data-slide="6"><button>6 · What the Evaluation Can Include</button></li>
+      <li data-slide="7"><button>7 · Two Outcomes</button></li>
+      <li data-slide="8"><button>8 · Disclosure Is Mandatory</button></li>
+      <li data-slide="9"><button>9 · The Risk Management Review</button></li>
+      <li data-slide="10"><button>10 · The Risk Management Report</button></li>
+      <li data-slide="11"><button>11 · A Common Mistake</button></li>
+      <li data-slide="12"><button>12 · Closing</button></li>
+    </ul>
+  </nav>
+
+  <!-- ── Stage ── -->
+  <div class="stage">
+
+    <!-- top bar -->
+    <div class="top-bar">
+      <button class="nav-btn" id="nav-prev">&#8592;</button>
+      <span id="counter">1 / 12</span>
+      <button class="nav-btn" id="nav-next">&#8594;</button>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 1 — Title
+    ══════════════════════════════════════════ -->
+    <div class="slide active" id="slide-1">
+      <div class="eyebrow">Module 6 of 7 &nbsp;·&nbsp; Base Reality Group</div>
+      <h1 class="title">The Final Gate</h1>
+      <div class="subtitle" style="font-size:20px; color:var(--text); margin-top:10px;">
+        Overall Residual Risk and the Management Review
+      </div>
+      <div class="subtitle" style="margin-top:28px;">
+        ISO 14971 §8 &nbsp;·&nbsp; BRG MedTech Risk 101
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 2 — Shift in Perspective
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-2">
+      <div class="impact-text">
+        You have evaluated every risk individually.
+        <span style="color:var(--gold);">Now evaluate them all together.</span>
+      </div>
+      <div class="impact-sub">
+        This is a different question than any previous step has asked.<br>
+        Not: is this risk acceptable? But: is the <em>device</em> acceptable?
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 3 — What Overall Residual Risk Is
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-3">
+      <h2 class="slide-title">What Overall Residual Risk Is</h2>
+
+      <div class="def-box">
+        <div class="def-text">
+          "The combined impact of all individual residual risks considered
+          together in relation to the benefits of the device."
+        </div>
+        <div class="def-source">ISO 14971 §8 — Overall Residual Risk Evaluation</div>
+      </div>
+
+      <!-- combining risks visual -->
+      <div class="combine-visual">
+        <div class="risk-dots">
+          <div class="risk-dot">R1</div>
+          <div class="risk-dot">R2</div>
+          <div class="risk-dot">R3</div>
+          <div class="risk-dot">R4</div>
+          <div class="risk-dot" style="opacity:.55;">R5</div>
+        </div>
+
+        <!-- SVG convergence arrows -->
+        <div class="combine-arrow-zone">
+          <svg viewBox="0 0 90 175" preserveAspectRatio="none">
+            <!-- lines from each dot to center point, then forward -->
+            <line x1="0" y1="18"  x2="64" y2="88" stroke="#555" stroke-width="1.5"/>
+            <line x1="0" y1="60"  x2="64" y2="88" stroke="#555" stroke-width="1.5"/>
+            <line x1="0" y1="102" x2="64" y2="88" stroke="#555" stroke-width="1.5"/>
+            <line x1="0" y1="144" x2="64" y2="88" stroke="#555" stroke-width="1.5"/>
+            <line x1="0" y1="168" x2="64" y2="88" stroke="#555" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <!-- combined forward arrow -->
+            <line x1="64" y1="88" x2="84" y2="88" stroke="#c8a96e" stroke-width="2"/>
+            <polygon points="80,83 90,88 80,93" fill="#c8a96e"/>
+          </svg>
+        </div>
+
+        <div class="eval-node">
+          <div class="eval-label">Overall<br>Evaluation</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 4 — Why This Step Exists
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-4">
+      <h2 class="slide-title">Why This Step Exists</h2>
+
+      <div style="font-size:15px; color:var(--muted); text-align:center; max-width:600px; margin-bottom:28px; line-height:1.7;">
+        A device can have individually acceptable residual risks
+        that combine into an <strong style="color:var(--text);">unacceptable overall risk.</strong>
+        Especially true for complex devices with many hazards.
+      </div>
+
+      <!-- CSS balance scale -->
+      <div class="scale-wrap">
+        <div class="scale-beam-wrap">
+          <!-- pivot post -->
+          <div class="scale-pivot"></div>
+          <!-- tilted beam -->
+          <div class="scale-beam"></div>
+          <!-- left pan — individual risks (high side) -->
+          <div class="scale-pan-left">
+            <div class="pan-label">Individual risks<br><span style="color:#4a9a6a; font-size:10px; letter-spacing:.08em; font-weight:600;">each acceptable</span></div>
+            <div class="scale-weights">
+              <div class="weight-item ok">✓</div>
+              <div class="weight-item ok">✓</div>
+              <div class="weight-item ok">✓</div>
+            </div>
+            <div class="pan-tray"></div>
+          </div>
+          <!-- right pan — combined weight (low side) -->
+          <div class="scale-pan-right">
+            <div class="pan-tray" style="margin-bottom:6px;"></div>
+            <div class="weight-item combined">Combined</div>
+            <div class="pan-label" style="margin-top:4px;">Combined weight<br><span style="font-size:10px;">tips the scale</span></div>
+          </div>
+        </div>
+
+        <div class="scale-caption">
+          <div class="scale-caption-item">
+            <strong>Individually OK</strong>
+            Each residual risk passed<br>the acceptability criteria.
+          </div>
+          <div class="scale-caption-item">
+            <strong style="color:var(--gold);">Combined — not OK</strong>
+            Together they exceed<br>the overall threshold.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 5 — Method Must Be Defined in Advance
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-5">
+      <h2 class="slide-title">The Method Must Be Defined in Advance</h2>
+
+      <div style="font-size:15px; color:var(--muted); text-align:center; max-width:580px; margin-bottom:40px; line-height:1.7;">
+        Same principle as risk acceptability criteria.<br>
+        The evaluation method and overall acceptability criteria must be in
+        the <strong style="color:var(--text);">Risk Management Plan</strong> before this evaluation begins.
+      </div>
+
+      <div class="seq-row">
+        <div class="seq-node">
+          <div class="seq-num gold-num">1</div>
+          <div class="seq-box gold-box">
+            <div class="seq-title">Risk Management Plan</div>
+            <div class="seq-sub">Method defined<br>Criteria documented<br>Management approved</div>
+          </div>
+        </div>
+        <div class="seq-arrow"></div>
+        <div class="seq-node">
+          <div class="seq-num blue-num">2</div>
+          <div class="seq-box blue-box">
+            <div class="seq-title">Overall Criteria Set</div>
+            <div class="seq-sub">Acceptability threshold<br>Evaluation method<br>Pre-approved</div>
+          </div>
+        </div>
+        <div class="seq-arrow"></div>
+        <div class="seq-node">
+          <div class="seq-num grey-num">3</div>
+          <div class="seq-box grey-box">
+            <div class="seq-title">Evaluation Performed</div>
+            <div class="seq-sub">All residual risks<br>assessed together<br>Decision recorded</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:24px; font-size:12.5px; color:var(--muted); text-align:center; font-style:italic;">
+        This order is not negotiable. The criteria cannot follow the evaluation.
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 6 — What the Evaluation Can Include
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-6">
+      <h2 class="slide-title">What the Evaluation Can Include</h2>
+
+      <div class="input-grid">
+        <div class="input-row">
+          <div class="input-icon">&#128218;</div>
+          <div class="input-text">
+            <span class="input-label">Scientific Literature</span>
+            <span class="input-note">Published data on comparable devices and known risk profiles</span>
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="input-icon">&#128200;</div>
+          <div class="input-text">
+            <span class="input-label">Data from Similar Marketed Devices</span>
+            <span class="input-note">Post-market performance, adverse event reports, state of the art</span>
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="input-icon">&#128101;</div>
+          <div class="input-text">
+            <span class="input-label">Cross-Functional Expert Review</span>
+            <span class="input-note">Clinical, engineering, regulatory perspectives considered together</span>
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="input-icon">&#127973;</div>
+          <div class="input-text">
+            <span class="input-label">Clinical Data</span>
+            <span class="input-note">From trials, investigations, or equivalent device clinical evidence</span>
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="input-icon">&#128202;</div>
+          <div class="input-text">
+            <span class="input-label">Post-Market Information</span>
+            <span class="input-note">Complaint data, vigilance reports, feedback from the field</span>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:16px; font-size:12px; color:var(--muted); text-align:center; font-style:italic;">
+        Per ISO 14971 §8 — all are legitimate inputs into the overall residual risk determination.
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 7 — Two Outcomes
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-7">
+      <h2 class="slide-title">Two Outcomes</h2>
+
+      <div class="fork-wrap">
+        <!-- top node -->
+        <div class="fork-top">Overall Residual Risk Evaluation</div>
+        <div class="fork-stem"></div>
+
+        <!-- horizontal bar connecting two branches -->
+        <div class="fork-bar-row">
+          <!-- left branch -->
+          <div class="fork-branch left" style="align-items:flex-end; padding-right:0;">
+            <div class="fork-h-bar" style="width:50%; align-self:flex-end;"></div>
+            <div class="fork-branch-line-v"></div>
+            <div class="fork-branch-label">Acceptable</div>
+            <div class="fork-outcome green">
+              <div class="fork-outcome-title">Proceed</div>
+              <div class="fork-outcome-body">
+                Disclose significant residual risks to users in accompanying documentation.
+                Proceed to Risk Management Review.
+              </div>
+            </div>
+          </div>
+          <!-- right branch -->
+          <div class="fork-branch right" style="align-items:flex-start; padding-left:0;">
+            <div class="fork-h-bar" style="width:50%; align-self:flex-start;"></div>
+            <div class="fork-branch-line-v"></div>
+            <div class="fork-branch-label">Not Acceptable</div>
+            <div class="fork-outcome red">
+              <div class="fork-outcome-title">Additional Action Required</div>
+              <div class="fork-outcome-body">
+                Implement additional controls, modify device design,
+                or modify the intended use. Re-evaluate.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 8 — Disclosure Is Mandatory
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-8">
+      <div class="eyebrow">ISO 14971 §8 Requirement</div>
+
+      <div class="callout" style="margin-bottom:32px;">
+        <div class="callout-text">Acceptable risk still requires disclosure.</div>
+        <div class="callout-sub">
+          If overall residual risk is acceptable, significant residual risks
+          must be disclosed to users in the accompanying documentation.
+          This is not optional.
+        </div>
+      </div>
+
+      <div class="two-col" style="max-width:760px;">
+        <div class="col-card">
+          <div class="col-label" style="color:var(--muted);">What "disclosure" means</div>
+          <div class="col-body">
+            Residual risks that are significant to users — patients, clinicians,
+            operators — appear in the <strong>Instructions for Use</strong>,
+            labeling, or accompanying documentation. Not buried. Findable.
+          </div>
+        </div>
+        <div class="col-card">
+          <div class="col-label" style="color:var(--muted);">Why it matters</div>
+          <div class="col-body">
+            The user has to be able to make an informed decision.
+            Acceptable residual risk that was never disclosed to the
+            clinical user is a <strong>labeling deficiency</strong> — and a liability.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 9 — The Risk Management Review
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-9">
+      <div class="eyebrow">The Final Gate Before Commercial Release</div>
+      <h2 class="slide-title">The Risk Management Review</h2>
+
+      <div class="gate-list">
+        <div class="gate-item">
+          <div class="gate-check">&#10003;</div>
+          <div class="gate-text">
+            <div class="gate-title">Plan Has Been Fully Implemented</div>
+            <div class="gate-sub">Every activity specified in the Risk Management Plan has been completed and documented. Nothing was skipped.</div>
+          </div>
+        </div>
+        <div class="gate-item">
+          <div class="gate-check">&#10003;</div>
+          <div class="gate-text">
+            <div class="gate-title">Overall Residual Risk Is Acceptable</div>
+            <div class="gate-sub">The combined impact of all residual risks has been evaluated and confirmed as acceptable against defined criteria.</div>
+          </div>
+        </div>
+        <div class="gate-item">
+          <div class="gate-check">&#10003;</div>
+          <div class="gate-text">
+            <div class="gate-title">Post-Production Systems Are in Place</div>
+            <div class="gate-sub">Systems to collect and review post-market information are established and ready to operate after release.</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px; font-size:12.5px; color:var(--muted); text-align:center; font-style:italic;">
+        All three gates must be cleared. The review is a management responsibility — not an engineering sign-off.
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 10 — The Risk Management Report
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-10">
+      <div class="eyebrow">Output of the Risk Management Review</div>
+      <h2 class="slide-title">The Risk Management Report</h2>
+
+      <div class="report-frame">
+        <div class="report-label">ISO 14971 §9 — Risk Management Report</div>
+        <div class="report-text">
+          The document that records the results of the risk management review
+          and serves as evidence that the plan was executed.
+        </div>
+        <div class="report-facts">
+          <div class="report-fact">
+            <span class="fact-val">Lives in the RMF</span>
+            <span class="fact-label">Risk Management File</span>
+          </div>
+          <div class="report-divider"></div>
+          <div class="report-fact">
+            <span class="fact-val">Read First</span>
+            <span class="fact-label">By auditors reviewing the file</span>
+          </div>
+          <div class="report-divider"></div>
+          <div class="report-fact">
+            <span class="fact-val">References Records</span>
+            <span class="fact-label">Not a narrative — an index to evidence</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 11 — A Common Mistake
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-11">
+      <h2 class="slide-title">A Common Mistake</h2>
+
+      <div class="two-col">
+        <div class="col-card red">
+          <div class="col-label">Broken Approach</div>
+          <div class="col-body">
+            The report is written after the project closes — from memory,
+            from slide decks, from a vague recollection of what was decided.
+            <br><br>
+            It reads like a <strong>summary</strong>. It references no specific records.
+            It says "all risks were evaluated and found acceptable" with nothing to show for it.
+            <br><br>
+            An auditor asks to see the underlying records.<br>
+            <strong>They don't exist — or they don't match.</strong>
+          </div>
+        </div>
+        <div class="col-card green">
+          <div class="col-label">Correct Approach</div>
+          <div class="col-body">
+            The report is built as the file is built.
+            Each conclusion links to the specific record that supports it.
+            <br><br>
+            "Overall residual risk was evaluated as acceptable per §8 —
+            see evaluation record RMF-ORR-001, dated [date],
+            reviewed and approved by [name]."
+            <br><br>
+            <strong>The report is evidence, not narrative.</strong>
+            It is a traceable index to a documented process.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 12 — Closing
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-12">
+      <div class="quote-block">
+        <div class="quote-text">
+          "Crossing the finish line is not enough.<br>
+          You have to be able to show exactly how you got there."
+        </div>
+        <div class="quote-attr">— Base Reality Group</div>
+      </div>
+
+      <div class="next-module">
+        <div class="next-label">Up next — Module 7</div>
+        <div class="next-text">
+          The finish line is not the end. <strong>Post-market surveillance</strong>
+          keeps the risk management process alive after the device ships —
+          feeding real-world data back into the file, and keeping your
+          risk position current as long as the device is on the market.
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /stage -->
+</div><!-- /shell -->
+
+<script>
+(function () {
+  var TOTAL    = 12;
+  var current  = 1;
+  var slides   = document.querySelectorAll('.slide');
+  var navItems = document.querySelectorAll('#slide-nav li');
+  var counter  = document.getElementById('counter');
+  var btnPrev  = document.getElementById('nav-prev');
+  var btnNext  = document.getElementById('nav-next');
+
+  function goTo(n) {
+    if (n < 1 || n > TOTAL) return;
+    slides[current - 1].classList.remove('active');
+    navItems[current - 1].classList.remove('active');
+    current = n;
+    slides[current - 1].classList.add('active');
+    navItems[current - 1].classList.add('active');
+    counter.textContent = current + ' / ' + TOTAL;
+    btnPrev.disabled = current === 1;
+    btnNext.disabled = current === TOTAL;
+    navItems[current - 1].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  btnPrev.disabled = true;
+  btnPrev.addEventListener('click', function () { goTo(current - 1); });
+  btnNext.addEventListener('click', function () { goTo(current + 1); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); goTo(current + 1); }
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   { e.preventDefault(); goTo(current - 1); }
+  });
+
+  navItems.forEach(function (li) {
+    li.querySelector('button').addEventListener('click', function () {
+      goTo(parseInt(li.dataset.slide, 10));
+    });
+  });
+})();
+</script>
+</body>
+</html>
